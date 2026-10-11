@@ -28,17 +28,34 @@ os.makedirs(OUT, exist_ok=True)
 
 BLUE, GREEN, AMBER, RED, PINK, GRAY = "#378ADD", "#1D9E75", "#EF9F27", "#E24B4A", "#D4537E", "#8b949e"
 DKGREEN = "#0F6E56"
-HALF, FULL = 1.72, 3.45        # printed widths in inches (half and full IEEE column)
+HALF, FULL = 1.68, 3.50        # printed widths in inches: 0.48\columnwidth and \columnwidth
+HALF_H = 1.45                  # every half-width figure has the same height and margins
 
 plt.rcParams.update({
-    "font.family": "sans-serif", "font.size": 7.5, "axes.labelsize": 7.5, "axes.titlesize": 7.5,
+    "font.family": "serif", "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
+    "mathtext.fontset": "stix", "font.size": 7.5, "axes.labelsize": 7.5, "axes.titlesize": 7.5,
     "xtick.labelsize": 7, "ytick.labelsize": 7, "legend.fontsize": 6.3,
+    "xtick.major.size": 2.5, "ytick.major.size": 2.5, "xtick.minor.size": 1.5, "ytick.minor.size": 1.5,
+    "xtick.major.pad": 1.5, "ytick.major.pad": 1.5, "axes.labelpad": 1.5,
+    "legend.handlelength": 1.8, "legend.borderaxespad": 0.3, "legend.labelspacing": 0.2,
     "axes.grid": True, "grid.color": "#dddddd", "grid.linewidth": 0.5,
     "axes.linewidth": 0.6, "lines.linewidth": 1.2, "lines.markersize": 3.5,
-    "legend.frameon": False, "savefig.dpi": 600, "savefig.bbox": "tight",
-    "savefig.pad_inches": 0.02,
+    "legend.frameon": False, "savefig.dpi": 600,
     "pdf.fonttype": 42, "ps.fonttype": 42,     # TrueType, not Type 3 (IEEE PDF eXpress)
 })
+
+
+def half_fig():
+    """Half-column figure: same size and the same axes box for every one, so pairs align."""
+    fig, ax = plt.subplots(figsize=(HALF, HALF_H))
+    fig.subplots_adjust(left=0.235, right=0.965, bottom=0.215, top=0.965)
+    return fig, ax
+
+
+def full_fig(h=1.85, bottom=0.2):
+    fig, ax = plt.subplots(figsize=(FULL, h))
+    fig.subplots_adjust(left=0.115, right=0.985, bottom=bottom, top=0.97)
+    return fig, ax
 
 
 def save(fig, name):
@@ -105,10 +122,10 @@ def medians(name):
     return {nq: statistics.median(v) / 1000.0 for nq, v in by.items()}
 
 
-def time_axis(ax):
-    ax.yaxis.set_major_locator(ticker.FixedLocator([0.01, 0.1, 1, 10, 100, 1000]))
-    ax.yaxis.set_major_formatter(ticker.FuncFormatter(
-        lambda v, _: ("%g ms" % round(v * 1000, 6)) if v < 1 else ("%g s" % round(v, 6))))
+def time_axis(ax, label="time (s)"):
+    ax.yaxis.set_major_locator(ticker.LogLocator(base=10, numticks=12))
+    ax.yaxis.set_major_formatter(ticker.LogFormatterMathtext())
+    ax.set_ylabel(label)
 
 
 # ── Fig. 2: convergence at nQ = 15 ───────────────────────────────────────────────────
@@ -119,7 +136,7 @@ e_cq = krylov_energies(*first_row(cq_log))
 e0 = exact_e0(emu_log)
 print("Fig 2  emulator", ["%.6f" % x for x in e_emu], " CUDA-Q", ["%.6f" % x for x in e_cq], " exact %.6f" % e0)
 
-fig, ax = plt.subplots(figsize=(HALF, 1.65))
+fig, ax = half_fig()
 ks = range(1, len(e_emu) + 1)
 ax.axhline(e0, color=AMBER, lw=1.0)
 ax.text(0.8, e0 - 0.17, "exact %.2f" % e0, color="black", fontsize=6.5, ha="left")
@@ -143,22 +160,23 @@ nq_c, t_c = list(range(18, 27)), [58, 201, 253, 506, 956, 1692, 3234, 6096, 1332
 cq = medians("e1_cudaq_nofuse_1gpu.csv")                                             # CUDA-Q, 1 GPU
 nq_q = [n for n in nq_c if n in cq]
 
-fig, ax = plt.subplots(figsize=(HALF, 1.65))
+fig, ax = half_fig()
 ax.semilogy(nq_s, [t / 1e3 for t in t_s], "-s", color=BLUE, label="OMP static")
 ax.semilogy(nq_d, [t / 1e3 for t in t_d], "-o", color=RED, label="OMP dynamic")
-ax.semilogy(nq_q, [cq[n] for n in nq_q], "-D", color=PINK, ms=3, label="CUDA-Q, 1 GPU")
-ax.semilogy(nq_c, [t / 1e3 for t in t_c], "-^", color=GREEN, label="emulator, 3 GPUs")
+ax.semilogy(nq_q, [cq[n] for n in nq_q], "-D", color=PINK, ms=3, label="CUDA-Q (1 GPU)")
+ax.semilogy(nq_c, [t / 1e3 for t in t_c], "-^", color=GREEN, label="emulator (3 GPUs)")
 for n, t in zip(nq_c, t_c):
     if n in cq and n % 2 == 0:
-        ax.annotate("%.1f×" % (cq[n] / (t / 1e3)), (n, t / 1e3), xytext=(4 if n == 18 else 0, -9),
+        ax.annotate("%.1f×" % (cq[n] / (t / 1e3)), (n, t / 1e3), xytext=(7 if n == 18 else 0, -9),
                     textcoords="offset points", ha="center", fontsize=6.3, fontweight="bold")
-ax.set_ylim(0.015, 2e5)
+ax.set_ylim(0.003, 3e6)
 ax.set_xticks(list(range(18, 27, 2)))
 ax.set_xlim(17.3, 26.7)
 ax.set_xlabel("$n_Q$")
 ax.set_ylabel("wall time")
 time_axis(ax)
-ax.legend(loc="upper left", ncol=2, columnspacing=0.6, handlelength=1.4, borderaxespad=0.2, labelspacing=0.2)
+ax.yaxis.set_major_locator(ticker.FixedLocator([1e-2, 1, 1e2, 1e4, 1e6]))
+ax.legend(loc="upper left", fontsize=6, handlelength=1.5, labelspacing=0.1)
 save(fig, "fig_nqsweep")
 print("Fig 3  speed-up CUDA-Q / emulator(3 GPUs):",
       ", ".join("%d: %.1fx" % (n, cq[n] / (t / 1e3)) for n, t in zip(nq_c, t_c) if n in cq))
@@ -169,7 +187,7 @@ runs = [("e1_cudaq_nofuse_1gpu.csv", "CUDA-Q, fusion off", dict(color=PINK, mark
         ("e1_cudaq_fused_1gpu.csv", "CUDA-Q, fusion on", dict(color=PINK, marker="D", ms=2.4, ls="--", mfc="white")),
         ("e1_emulator_1gpu.csv", "emulator", dict(color=GREEN, marker="^", ms=2.8)),
         ("e1_optimised_1gpu.csv", "optimised emulator", dict(color=DKGREEN, marker="v", ms=2.8, ls="-."))]
-fig, ax = plt.subplots(figsize=(HALF, 1.65))
+fig, ax = half_fig()
 data = {}
 for f, lab, sty in runs:
     d = medians(f)
@@ -198,7 +216,7 @@ for r in rows:
     if nt >= 8:   # at n_T <= 4 the K = 4 overlap matrix is singular or nearly so for some sizes
         k4.setdefault(nq, []).append((nt, abs(float(r["E0_trot_K4"]) - float(r["E0_prop_K4"]))))
 shades = ["#9CC3EE", BLUE, "#1B4F8A"]      # one hue, light to dark with nQ
-fig, ax = plt.subplots(figsize=(HALF, 1.65))
+fig, ax = half_fig()
 for c, nq in zip(shades, sorted(k2)):
     x, y = zip(*sorted(k2[nq]))
     ax.loglog(x, y, "-o", color=c, ms=3)
@@ -217,7 +235,8 @@ ax.set_ylabel("Trotter error in $E_0$")
 handles = [Line2D([], [], color=c, marker="o", ms=3, label="$n_Q=%d$" % nq) for c, nq in zip(shades, sorted(k2))]
 handles += [Line2D([], [], color="black", ls="-", label="$K=2$"),
             Line2D([], [], color="black", ls="--", marker="s", ms=3, mfc="white", label="$K=4$")]
-ax.legend(handles=handles, loc="lower left", labelspacing=0.2, handlelength=1.8)
+ax.set_ylim(1e-9, 0.5)
+ax.legend(handles=handles, loc="lower left", ncol=2, columnspacing=0.6, fontsize=6, handlelength=1.6, labelspacing=0.1)
 save(fig, "fig_trotter_error")
 
 
@@ -228,7 +247,7 @@ cpu_data = {"16 threads": [88133, 58954, 31498], "32 threads": [86825, 58461, 31
             "64 threads": [88824, 59488, 33427]}                     # ms, 1-3 ranks
 for name, data, ref, xlab, ylim in (("fig_gpu_scaling", gpu_data, "$C=1$", "GPUs (one per node)", (1.5, 7.2)),
                                     ("fig_cpu_scaling", cpu_data, "32 threads", "MPI ranks (one per node)", (25, 95))):
-    fig, ax = plt.subplots(figsize=(HALF, 1.65))
+    fig, ax = half_fig()
     for (lab, t), c, m in zip(data.items(), [BLUE, GREEN, AMBER], ["o", "s", "^"]):
         ax.plot([1, 2, 3], [v / 1e3 for v in t], "-" + m, color=c, label=lab)
     t1 = data[ref][0] / 1e3
@@ -237,7 +256,7 @@ for name, data, ref, xlab, ylim in (("fig_gpu_scaling", gpu_data, "$C=1$", "GPUs
     ax.set_xlim(0.85, 3.15)
     ax.set_ylim(*ylim)
     ax.set_xlabel(xlab)
-    ax.set_ylabel("wall time (s)")
+    ax.set_ylabel("time (s)")
     ax.legend(loc="upper right", labelspacing=0.2, handlelength=1.8)
     save(fig, name)
 
@@ -272,7 +291,7 @@ r_c4 = [1.37, 1.38, 1.52, 1.54, 1.54, 1.03, 0.81, 1.01, 1.02, 1.04, 1.21, 1.31, 
         1.18, 1.18, 1.17, 1.19]
 WIDE = (FULL, 2.0)
 
-fig, ax = plt.subplots(figsize=WIDE)
+fig, ax = full_fig()
 ax.semilogy(list(cudaq_mqpu), [v / 1e3 for v in cudaq_mqpu.values()], "-D", color=PINK, ms=3,
             label="CUDA-Q MQPU")
 ax.semilogy(NQP, [orig_4gpu[n] / 1e3 for n in NQP], "-^", color=GREEN, label="original emulator")
@@ -287,7 +306,7 @@ ax.set_ylim(0.004, 900)
 ax.legend(loc="upper left", labelspacing=0.2, handlelength=2.0)
 save(fig, "fig_polaris_comparison")
 
-fig, ax = plt.subplots(figsize=(HALF, 1.65))
+fig, ax = half_fig()
 for g, c, m in zip((1, 2, 3, 4), [RED, AMBER, BLUE, GREEN], ["o", "s", "^", "D"]):
     ax.semilogy(NQP, [v / 1e3 for v in orig_gpu[g]], "-" + m, color=c, ms=2.6,
                 label="%d GPU%s" % (g, "" if g == 1 else "s"))
@@ -299,7 +318,7 @@ ax.set_ylim(0.004, 2000)
 ax.legend(loc="upper left", labelspacing=0.15, handlelength=1.8)
 save(fig, "fig_polaris_strong_scaling")
 
-fig, ax = plt.subplots(figsize=(HALF, 1.65))
+fig, ax = half_fig()
 ax.plot(NQP, [speedup_opt[n] for n in NQP], "-o", color=DKGREEN, ms=3, mfc="white")
 for n, dy in ((13, 5), (19, -10)):
     ax.annotate("%.1f×" % speedup_opt[n], (n, speedup_opt[n]), xytext=(0, dy), textcoords="offset points",
@@ -310,7 +329,7 @@ ax.set_xlabel("$n_Q$")
 ax.set_ylabel("speedup over CUDA-Q")
 save(fig, "speedup")
 
-fig, ax = plt.subplots(figsize=(HALF, 1.65))
+fig, ax = half_fig()
 c1 = [orig_4gpu[n] for n in NQP]
 for lab, vals, c, m in (("$C=1$", c1, GREEN, "o"), ("$C=2$", [v * r for v, r in zip(c1, r_c2)], BLUE, "s"),
                         ("$C=4$", [v * r for v, r in zip(c1, r_c4)], RED, "^")):
@@ -324,7 +343,7 @@ ax.legend(loc="upper left", labelspacing=0.15, handlelength=1.8)
 save(fig, "fig_polaris_coarsening")
 
 # correctness at nQ = 10, J = 1 (optimised emulator; values in the paper text)
-fig, ax = plt.subplots(figsize=(HALF, 1.65))
+fig, ax = half_fig()
 e_pol = [5.00, 2.37, 1.70, 1.42, 1.39]
 ax.axhline(1.1958, color=AMBER, lw=1.0)
 ax.text(0.8, 1.1958 - 0.38, "exact 1.20", fontsize=6.5)
@@ -332,7 +351,7 @@ ax.plot(range(1, 6), e_pol, "-s", color=DKGREEN, ms=3.5)
 for k, v in zip(range(1, 6), e_pol):
     ax.annotate("%.2f" % v, (k, v), xytext=(4, 3), textcoords="offset points", fontsize=6.3)
 ax.set_xticks(range(1, 6))
-ax.set_xlim(0.7, 5.6)
+ax.set_xlim(0.6, 5.9)
 ax.set_ylim(0.6, 5.5)
 ax.set_xlabel("Krylov dimension $K$")
 ax.set_ylabel("$E_0$ estimate")
@@ -343,7 +362,7 @@ kernels = ["reduce", "X", "RXX", "RYY", "RZZ", "H", "CX", "insert", "extract", "
 ktime = {"rank 0 ($k=3$)": [1.135, 0.968, 0.805, 0.803, 0.783, 0.536, 0.377, 0.346, 0.315, 0.183, 0.180, 0.166],
          "rank 1 ($k=1$)": [1.142, 0.972, 0.812, 0.810, 0.789, 0.548, 0.386, 0.363, 0.324, 0.188, 0.184, 0.168],
          "rank 2 ($k=2$)": [1.130, 0.940, 0.803, 0.800, 0.780, 0.532, 0.381, 0.354, 0.317, 0.183, 0.179, 0.165]}
-fig, ax = plt.subplots(figsize=(FULL, 1.75))
+fig, ax = full_fig(1.75, bottom=0.27)
 xb = np.arange(len(kernels))
 for i, ((lab, vals), c) in enumerate(zip(ktime.items(), [BLUE, RED, GREEN])):
     ax.bar(xb + (i - 1) * 0.27, vals, 0.25, color=c, label=lab)
