@@ -1,0 +1,9 @@
+Running 1 test case(s)...
+TOTAL nQ=13 K=4 nT=4 ms=174.340
+  [1/1] JX=0.500 JY=0.500 JZ=0.500 nQ=13  exact=2.058116  kqd=2.422731  err=0.3646  PASS
+
+-----------------------------------------
+ SUMMARY: 1 PASSED,  0 FAILED
+ Total time: 0.1777 s
+-----------------------------------------
+Results saved to kqd_results.txt

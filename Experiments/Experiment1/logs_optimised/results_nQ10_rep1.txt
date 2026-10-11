@@ -1,0 +1,13 @@
+
+==================================================
+COARSEN=1  nGPUs=1  krylov_dim=4  nQ=10
+JX=0.5 JY=0.5 JZ=0.5
+Classical exact E0: 0.59788697
+
+Wall time: 9.9 ms
+  Krylov convergence:
+  K=1  E0=2.5  |err|=1.9
+  K=2  E0=1.2  |err|=0.6
+  K=3  E0=0.8  |err|=0.3
+  K=4  E0=0.7  |err|=0.1
+Results saved to /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/logs_optimised/results_nQ10_rep1.txt

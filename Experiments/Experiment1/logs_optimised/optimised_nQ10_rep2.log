@@ -1,0 +1,15 @@
+Running on 1 GPU(s).  COARSEN=1  JX=0.5 JY=0.5 JZ=0.5 nQ=10  krylov_dim=4
+Classical exact E0: 0.59788697
+  k=0  S(0)=(1.00000000, 0.00000000)  H(0)=(2.50000000, 0.00000000)  [analytical]
+  [rank 0]  k=1  S(k)=(-0.09952477, -0.56443300)  H(k)=(-1.31064457, -1.22385275)
+  [rank 0]  k=2  S(k)=(0.13208380, -0.04807457)  H(k)=(0.61653774, 0.66649396)
+  [rank 0]  k=3  S(k)=(-0.15625000, -0.27063294)  H(k)=(-0.48437500, -0.62245576)
+  Wall time: 9.9 ms
+
+  Krylov convergence:
+  K=1  E0=2.50000000  |err|=1.90211303
+  K=2  E0=1.18423505  |err|=0.58634808
+  K=3  E0=0.84858538  |err|=0.25069841
+  K=4  E0=0.71149071  |err|=0.11360374
+
+Results saved to /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/logs_optimised/results_nQ10_rep2.txt

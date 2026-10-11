@@ -1,0 +1,11 @@
+
+==================================================
+COARSEN=1  nGPUs=1  krylov_dim=4  nQ=18
+JX=0.5 JY=0.5 JZ=0.5
+Classical exact E0: 4.53038449
+
+Wall time: 94.5 ms
+  Krylov convergence:
+  Selected stable ground-state estimate: K=4  E0=5.0
+  K=3  instability: ground state increased slightly from 5.11085138 to 5.48019158; keeping the most stable value above the exact ground state.
+Results saved to /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/logs_optimised/results_nQ18_rep3.txt

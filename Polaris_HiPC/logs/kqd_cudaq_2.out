@@ -1,0 +1,50 @@
+Running 1 test case(s)...
+  [1/1] JX=1 JY=1 JZ=1 nQ=6  exact=-2.4641  kqd=-4.09407  err=1.63  OK
+
+-----------------------------------------
+ SUMMARY: 1 PASSED,  0 FAILED
+ Total time: 1.388 s
+-----------------------------------------
+Results saved to kqd_results.txt
+Running 2 test case(s)...
+  [1/2] JX=1 JY=1 JZ=1 nQ=10  exact=1.19577  kqd=2.10782  err=0.912  OK
+  [2/2] JX=1 JY=1 JZ=1 nQ=11  exact=2.16203  kqd=3.25242  err=1.09  OK
+
+-----------------------------------------
+ SUMMARY: 2 PASSED,  0 FAILED
+ Total time: 1.961 s
+-----------------------------------------
+Results saved to kqd_results.txt
+============================================================
+Run complete. Results in kqd_results.txt
+Running 22 test case(s)...
+  [1/22] JX=1 JY=1 JZ=1 nQ=9  exact=0.24123  kqd=0.376008  err=0.1348  OK
+  [2/22] JX=1 JY=1 JZ=1 nQ=10  exact=1.19577  kqd=2.10782  err=0.912  OK
+  [3/22] JX=1 JY=1 JZ=1 nQ=11  exact=2.16203  kqd=3.25242  err=1.09  OK
+  [4/22] JX=1 JY=1 JZ=1 nQ=12  exact=3.1363  kqd=4.36546  err=1.229  OK
+  [5/22] JX=1 JY=1 JZ=1 nQ=13  exact=4.11623  kqd=5.44558  err=1.329  OK
+  [6/22] JX=1 JY=1 JZ=1 nQ=14  exact=5.10029  kqd=6.50172  err=1.401  OK
+  [7/22] JX=1 JY=1 JZ=1 nQ=15  exact=6.08741  kqd=7.54138  err=1.454  OK
+  [8/22] JX=1 JY=1 JZ=1 nQ=16  exact=7.07686  kqd=7.83967  err=0.7628  OK
+  [9/22] JX=1 JY=1 JZ=1 nQ=17  exact=8.06811  kqd=8.86946  err=0.8014  OK
+  [10/22] JX=1 JY=1 JZ=1 nQ=18  exact=9.06077  kqd=9.89651  err=0.8357  OK
+  [11/22] JX=1 JY=1 JZ=1 nQ=19  exact=10.0546  kqd=10.9208  err=0.8663  OK
+  [12/22] JX=1 JY=1 JZ=1 nQ=20  exact=11.0492  kqd=11.9426  err=0.8934  OK
+  [13/22] JX=1 JY=1 JZ=1 nQ=21  exact=12.0447  kqd=12.9621  err=0.9174  OK
+  [14/22] JX=1 JY=1 JZ=1 nQ=22  exact=13.0407  kqd=13.9795  err=0.9388  OK
+  [15/22] JX=1 JY=1 JZ=1 nQ=23  exact=14.0373  kqd=14.995  err=0.9578  OK
+  [16/22] JX=1 JY=1 JZ=1 nQ=24  exact=15.0342  kqd=16.0089  err=0.9747  OK
+  [17/22] JX=1 JY=1 JZ=1 nQ=25  exact=16.0315  kqd=17.0214  err=0.9898  OK
+  [18/22] JX=1 JY=1 JZ=1 nQ=26  exact=17.0292  kqd=18.0325  err=1.003  OK
+  [19/22] JX=1 JY=1 JZ=1 nQ=27  exact=18.027  kqd=19.0426  err=1.016  OK
+  [20/22] JX=1 JY=1 JZ=1 nQ=28  exact=19.0252  kqd=20.0517  err=1.027  OK
+  [21/22] JX=1 JY=1 JZ=1 nQ=29  exact=20.0234  kqd=21.0599  err=1.036  OK
+  [22/22] JX=1 JY=1 JZ=1 nQ=30  exact=21.0219  kqd=22.0673  err=1.045  OK
+
+-----------------------------------------
+ SUMMARY: 22 PASSED,  0 FAILED
+ Total time: 8.335e+05 s
+-----------------------------------------
+Results saved to kqd_results.txt
+============================================================
+Run complete. Results in kqd_results.txt

@@ -1,0 +1,115 @@
+/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/linebyline.cu(21): warning #1835-D: attribute "__host__" does not apply here
+
+/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/linebyline.cu(21): warning #1835-D: attribute "__host__" does not apply here
+
+/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/linebyline.cu:21:51: warning: ‘host’ attribute directive ignored [-Wattributes]
+ __host__ __device__ static constexpr double INV_SQRT2 = 0.7071067811865475;
+                                                   ^~~~~~~~~
+srun: error: Task launch for StepId=28025.0 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.1 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.2 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.3 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.4 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.5 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.6 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.7 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.8 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.9 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.10 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.11 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.12 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+srun: error: Timed out waiting for job step to complete
+cp: cannot stat '/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt': No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+grep: /scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment1/qkd_results.txt: No such file or directory
+srun: error: Task launch for StepId=28025.13 failed on node node5: Job credential expired
+srun: error: Application launch failed: Job credential expired
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+slurmstepd: error: *** JOB 28025 ON node5 CANCELLED AT 2026-10-11T12:14:02 ***

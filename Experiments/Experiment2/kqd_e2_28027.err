@@ -1,0 +1,7 @@
+/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment2/../Experiment1/linebyline.cu(21): warning #1835-D: attribute "__host__" does not apply here
+
+/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment2/../Experiment1/linebyline.cu(21): warning #1835-D: attribute "__host__" does not apply here
+
+/scratch/user/Distributed-Krylov-Quantum-Diagonalization/Experiments/Experiment2/../Experiment1/linebyline.cu:21:51: warning: ‘host’ attribute directive ignored [-Wattributes]
+ __host__ __device__ static constexpr double INV_SQRT2 = 0.7071067811865475;
+                                                   ^~~~~~~~~

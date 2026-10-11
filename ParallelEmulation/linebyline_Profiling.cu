@@ -94,20 +94,20 @@ std::pair<std::vector<double>, CMat> jacobi_eigh(CMat A) {
         double t   = (tau >= 0 ? 1.0 : -1.0) / (std::abs(tau) + std::sqrt(1 + tau*tau));
         double c   = 1.0 / std::sqrt(1 + t*t), s = t * c;
         Complex ph = apq / std::abs(apq);
-        Complex cs_c(c), cs_s = Complex(s) * std::conj(ph);
+        Complex cs_c(c), cs_s = Complex(s) * std::conj(ph), cs_e = Complex(c) * std::conj(ph);
         for (int r = 0; r < n; r++) {
             if (r == p || r == q) continue;
             Complex arp = A[r][p], arq = A[r][q];
-            A[r][p] = cs_c * arp + cs_s * arq;             A[p][r] = std::conj(A[r][p]);
-            A[r][q] = -std::conj(cs_s) * arp + cs_c * arq; A[q][r] = std::conj(A[r][q]);
+            A[r][p] = cs_c * arp - cs_s * arq;             A[p][r] = std::conj(A[r][p]);
+            A[r][q] = Complex(s) * arp + cs_e * arq; A[q][r] = std::conj(A[r][q]);
         }
         A[p][p] = app - t * std::abs(apq);
         A[q][q] = aqq + t * std::abs(apq);
         A[p][q] = A[q][p] = 0;
         for (int r = 0; r < n; r++) {
             Complex vrp = V[r][p], vrq = V[r][q];
-            V[r][p] = cs_c * vrp + cs_s * vrq;
-            V[r][q] = -std::conj(cs_s) * vrp + cs_c * vrq;
+            V[r][p] = cs_c * vrp - cs_s * vrq;
+            V[r][q] = Complex(s) * vrp + cs_e * vrq;
         }
     }
     std::vector<double> ev(n);
