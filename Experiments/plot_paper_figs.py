@@ -362,14 +362,17 @@ kernels = ["reduce", "X", "RXX", "RYY", "RZZ", "H", "CX", "insert", "extract", "
 ktime = {"rank 0 ($k=3$)": [1.135, 0.968, 0.805, 0.803, 0.783, 0.536, 0.377, 0.346, 0.315, 0.183, 0.180, 0.166],
          "rank 1 ($k=1$)": [1.142, 0.972, 0.812, 0.810, 0.789, 0.548, 0.386, 0.363, 0.324, 0.188, 0.184, 0.168],
          "rank 2 ($k=2$)": [1.130, 0.940, 0.803, 0.800, 0.780, 0.532, 0.381, 0.354, 0.317, 0.183, 0.179, 0.165]}
-fig, ax = full_fig(1.75, bottom=0.27)
+# same height and top margin as the half-width figures, so it lines up with Figs. 6 and 7
+fig, ax = plt.subplots(figsize=(FULL, HALF_H))
+fig.subplots_adjust(left=0.115, right=0.985, bottom=0.215, top=0.965)
 xb = np.arange(len(kernels))
 for i, ((lab, vals), c) in enumerate(zip(ktime.items(), [BLUE, RED, GREEN])):
     ax.bar(xb + (i - 1) * 0.27, vals, 0.25, color=c, label=lab)
 ax.set_xticks(xb)
-ax.set_xticklabels(kernels, rotation=30, ha="right")
+ax.set_xticklabels(kernels, rotation=30, ha="right", rotation_mode="anchor")
+ax.set_xlim(-0.6, len(kernels) - 0.4)
 ax.set_ylabel("GPU time (ms)")
 ax.grid(axis="x", visible=False)
-ax.legend(loc="upper right", ncol=3, columnspacing=0.8, handlelength=1.2)
-ax.set_ylim(0, 1.35)
+ax.legend(loc="upper right", ncol=3, columnspacing=1.0, handlelength=1.2)
+ax.set_ylim(0, 1.4)
 save(fig, "fig_nsys")

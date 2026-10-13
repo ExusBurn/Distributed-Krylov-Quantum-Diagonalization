@@ -8,7 +8,9 @@ Codes   emulator   linebyline.cu (original emulator), Krylov indices round-robin
         fusion off CUDAQ_FUSION_MAX_QUBITS=0 CUDAQ_FUSION_DIAGONAL_GATE_MAX_QUBITS=0
         fusion on  CUDA-Q default
 Problem 1D Heisenberg chain, J = 0.5, K = 4, nT = 4, dt = pi/||H_sector||, k = 0 analytic.
-Timing  compute_ms = circuit loop only, between two MPI barriers (rank 0 clock).
+Timing  compute_ms = circuit loop only, on rank 0. CUDA-Q: between two MPI barriers.
+        Emulator: barrier before the start, no barrier before the end (rank 0's own loop),
+        so its 1 -> 3 GPU ratio can come out slightly above 3.
         The three codes were interleaved for every (nQ, repeat). Script: run_cudaq_mpi.sh.
 Raw     e1_emulator_mpi3.csv, e1_cudaq_mpi3_nofuse.csv, e1_cudaq_mpi3_fused.csv
 
