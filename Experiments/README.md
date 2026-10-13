@@ -27,6 +27,21 @@ attached during timing.
 Afterwards, on the laptop: `python Experiment1/plot_e1.py` (medians, speed-ups,
 energy agreement, `fig_e1_1gpu.png`).
 
+### Three nodes, one GPU each (Fig. 5 of the camera-ready paper)
+
+`Experiment1/run_cudaq_mpi.sh` asks for three nodes with one RTX A5000 each and runs
+nQ = 18..26, three repeats, with the three codes interleaved for every (nQ, repeat):
+the original emulator on 3 MPI ranks, and CUDA-Q with gate fusion off and on.
+`cudaq_mpi.cpp` is `cudaq_1gpu.cpp` with the Krylov indices k = 1..K-1 assigned
+round-robin to MPI ranks, one `MPI_Allreduce` of the 4K matrix-element doubles at the
+end, and the timer between two barriers, so CUDA-Q is distributed the same way as the
+emulator. Outputs: `e1_emulator_mpi3.csv`, `e1_cudaq_mpi3_nofuse.csv`,
+`e1_cudaq_mpi3_fused.csv` (job 28037). `Experiment1/e1_mpi3_results.txt` lists the raw
+times, medians, speed-ups and the 1 -> 3 GPU scaling. The emulator energies in
+`e1_emulator_mpi3.csv` come from the cluster copy of `linebyline.cu`, which still had the
+old Jacobi rotation in the GEVP solve; the timed loop does not include the solve, and the
+CUDA-Q energies of the same run match the reference.
+
 ## Experiment 2: Trotter error at fixed Krylov dimension (Reviewer 2)
 
 `Experiment2/run.sh` runs the same emulator source at K = 4, J = 0.5 for
@@ -45,8 +60,9 @@ convergence values (nQ = 10, J = 1, K = 5: 5.00, 2.37, 1.70, 1.42, 1.39).
 
 `python plot_paper_figs.py` (from this folder) draws Figs. 2-7 of the camera-ready paper
 into `figures/` from the CSVs and logs above (energies are recomputed from the logged
-first-row matrix elements with the current solver). The 3-GPU emulator, OpenMP and
-strong-scaling times of the original A5000 runs are listed in the script.
+first-row matrix elements with the current solver). Fig. 4 is the one-GPU run and Fig. 5
+the three-node run above. The strong-scaling times of the original A5000 runs are listed
+in the script; the OpenMP static and dynamic sweep is quoted in the text only.
 `Experiment2/full_matrix_check.py` compares the first-row (Toeplitz) reconstruction with
 the full projected matrices and prints the smallest overlap eigenvalues for the Polaris
 settings.

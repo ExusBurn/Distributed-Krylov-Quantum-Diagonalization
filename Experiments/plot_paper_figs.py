@@ -1,9 +1,9 @@
 """Camera-ready figures for the paper, drawn at their printed size so the fonts stay legible.
 
   fig_convergence   Krylov convergence at nQ = 15 (emulator and CUDA-Q, same matrix elements)
-  fig_nqsweep       wall time against nQ on the A5000 cluster (old 3-GPU emulator and OpenMP
-                    times; CUDA-Q replaced by the new one-GPU fp64, fusion-off run)
   fig_e1_1gpu       Experiment 1: one RTX A5000, all codes in fp64
+  fig_nqsweep       Experiment 1 on three nodes (one A5000 each): emulator and CUDA-Q with the
+                    Krylov indices split over 3 MPI ranks, fusion off and on (job 28037)
   fig_trotter_error Experiment 2: Trotter error at fixed K
 
 Energies are the lowest generalised eigenvalue of the Toeplitz matrices built from the logged
@@ -153,47 +153,20 @@ ax.legend(loc="upper right")
 save(fig, "fig_convergence")
 
 
-# ── Fig. 3: nQ sweep on the A5000 cluster ────────────────────────────────────────────
-nq_s, t_s = [18, 19, 20, 21, 22, 23], [170, 405, 2241, 5641, 12920, 29261]          # OpenMP static
-nq_d, t_d = [18, 19, 20, 21, 22, 23], [12734, 27105, 57975, 133983, 244372, 519225]  # OpenMP dynamic
-nq_c, t_c = list(range(18, 27)), [58, 201, 253, 506, 956, 1692, 3234, 6096, 13328]   # emulator, 3 GPUs
-cq = medians("e1_cudaq_nofuse_1gpu.csv")                                             # CUDA-Q, 1 GPU
-nq_q = [n for n in nq_c if n in cq]
-
-fig, ax = half_fig()
-ax.semilogy(nq_s, [t / 1e3 for t in t_s], "-s", color=BLUE, label="OMP static")
-ax.semilogy(nq_d, [t / 1e3 for t in t_d], "-o", color=RED, label="OMP dynamic")
-ax.semilogy(nq_q, [cq[n] for n in nq_q], "-D", color=PINK, ms=3, label="CUDA-Q (1 GPU)")
-ax.semilogy(nq_c, [t / 1e3 for t in t_c], "-^", color=GREEN, label="emulator (3 GPUs)")
-for n, t in zip(nq_c, t_c):
-    if n in cq and n % 2 == 0:
-        ax.annotate("%.1f×" % (cq[n] / (t / 1e3)), (n, t / 1e3), xytext=(7 if n == 18 else 0, -9),
-                    textcoords="offset points", ha="center", fontsize=6.3, fontweight="bold")
-ax.set_ylim(0.003, 3e6)
-ax.set_xticks(list(range(18, 27, 2)))
-ax.set_xlim(17.3, 26.7)
-ax.set_xlabel("$n_Q$")
-ax.set_ylabel("wall time")
-time_axis(ax)
-ax.yaxis.set_major_locator(ticker.FixedLocator([1e-2, 1, 1e2, 1e4, 1e6]))
-ax.legend(loc="upper left", fontsize=6, handlelength=1.5, labelspacing=0.1)
-save(fig, "fig_nqsweep")
-print("Fig 3  speed-up CUDA-Q / emulator(3 GPUs):",
-      ", ".join("%d: %.1fx" % (n, cq[n] / (t / 1e3)) for n, t in zip(nq_c, t_c) if n in cq))
-
-
 # ── Experiment 1: one RTX A5000, fp64 ────────────────────────────────────────────────
-runs = [("e1_cudaq_nofuse_1gpu.csv", "CUDA-Q, fusion off", dict(color=PINK, marker="D", ms=2.4)),
-        ("e1_cudaq_fused_1gpu.csv", "CUDA-Q, fusion on", dict(color=PINK, marker="D", ms=2.4, ls="--", mfc="white")),
-        ("e1_emulator_1gpu.csv", "emulator", dict(color=GREEN, marker="^", ms=2.8)),
-        ("e1_optimised_1gpu.csv", "optimised emulator", dict(color=DKGREEN, marker="v", ms=2.8, ls="-."))]
+STY = {"CUDA-Q, fusion off": dict(color=PINK, marker="D", ms=2.4),
+       "CUDA-Q, fusion on": dict(color=PINK, marker="D", ms=2.4, ls="--", mfc="white"),
+       "emulator": dict(color=GREEN, marker="^", ms=2.8),
+       "optimised emulator": dict(color=DKGREEN, marker="v", ms=2.8, ls="-.")}
+runs = [("e1_cudaq_nofuse_1gpu.csv", "CUDA-Q, fusion off"), ("e1_cudaq_fused_1gpu.csv", "CUDA-Q, fusion on"),
+        ("e1_emulator_1gpu.csv", "emulator"), ("e1_optimised_1gpu.csv", "optimised emulator")]
 fig, ax = half_fig()
 data = {}
-for f, lab, sty in runs:
+for f, lab in runs:
     d = medians(f)
     data[lab] = d
     xs = sorted(d)
-    ax.semilogy(xs, [d[x] for x in xs], label=lab, **sty)
+    ax.semilogy(xs, [d[x] for x in xs], label=lab, **STY[lab])
 off, emu, opt = data["CUDA-Q, fusion off"], data["emulator"], data["optimised emulator"]
 ax.set_xticks(list(range(10, 27, 4)))
 ax.set_xlabel("$n_Q$")
@@ -205,6 +178,33 @@ save(fig, "fig_e1_1gpu")
 print("Exp 1  emulator speed-up over CUDA-Q fusion off:",
       ", ".join("%d: %.1fx" % (n, off[n] / emu[n]) for n in (15, 20, 23, 26)),
       "| optimised:", ", ".join("%d: %.1fx" % (n, off[n] / opt[n]) for n in (20, 23, 26)))
+
+
+# ── Experiment 1 on three nodes: one A5000 per node, Krylov indices over 3 MPI ranks ──
+runs3 = [("e1_cudaq_mpi3_nofuse.csv", "CUDA-Q, fusion off"), ("e1_cudaq_mpi3_fused.csv", "CUDA-Q, fusion on"),
+         ("e1_emulator_mpi3.csv", "emulator")]
+fig, ax = half_fig()
+d3 = {}
+for f, lab in runs3:
+    d3[lab] = medians(f)
+    xs = sorted(d3[lab])
+    ax.semilogy(xs, [d3[lab][x] for x in xs], label=lab, **STY[lab])
+off3, on3, emu3 = d3["CUDA-Q, fusion off"], d3["CUDA-Q, fusion on"], d3["emulator"]
+for n in range(18, 27, 2):     # CUDA-Q (fusion off) time over emulator time, above the CUDA-Q point
+    ax.annotate("%.1f×" % (off3[n] / emu3[n]), (n, off3[n]), xytext=({18: 1, 26: -4}.get(n, 0), 4),
+                textcoords="offset points", ha="center", va="bottom", fontsize=6.3, fontweight="bold")
+ax.set_xticks(list(range(18, 27, 2)))
+ax.set_xlim(17.0, 26.6)
+ax.set_xlabel("$n_Q$")
+ax.set_ylabel("compute time")
+time_axis(ax)
+ax.set_ylim(0.04, 3000)
+ax.legend(loc="upper left", handlelength=2.0, borderaxespad=0.2, labelspacing=0.2)
+save(fig, "fig_nqsweep")
+print("3 nodes  CUDA-Q off / emulator:", ", ".join("%d: %.2fx" % (n, off3[n] / emu3[n]) for n in sorted(emu3)),
+      "| on / emulator:", ", ".join("%d: %.2fx" % (n, on3[n] / emu3[n]) for n in sorted(emu3)))
+print("1 -> 3 GPUs at nQ = 26: emulator %.2fx, CUDA-Q off %.2fx, on %.2fx"
+      % (emu[26] / emu3[26], off[26] / off3[26], data["CUDA-Q, fusion on"][26] / on3[26]))
 
 
 # ── Experiment 2: Trotter error at fixed K ───────────────────────────────────────────
