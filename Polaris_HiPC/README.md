@@ -48,3 +48,7 @@ runs, so the energies printed in `logs/` can differ at K >= 3 from those in the 
 paper's energies are computed from the logged matrix elements with the current solve
 (1e-8 diagonal shift, overlap eigenvalues at or below 1e-3 dropped). Matrix elements and
 timings are unaffected, because the solve is outside the timed region.
+
+`as_run/` holds the exact `linebyline_polaris.cu` and `cudaQ_mqpu.cpp` that produced the paper's
+Polaris numbers, before the eigensolver fix. They differ from the files above only in the five
+lines of the complex Jacobi rotation in `jacobi_eigh`.
