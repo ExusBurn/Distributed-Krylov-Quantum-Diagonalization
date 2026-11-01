@@ -136,19 +136,23 @@ e_cq = krylov_energies(*first_row(cq_log))
 e0 = exact_e0(emu_log)
 print("Fig 2  emulator", ["%.6f" % x for x in e_emu], " CUDA-Q", ["%.6f" % x for x in e_cq], " exact %.6f" % e0)
 
+# Polaris, nQ = 10, J = 1 (optimised emulator; values in the paper text), in the same figure
+e_pol, e0_pol = [5.00, 2.37, 1.70, 1.42, 1.39], 1.1958
+
 fig, ax = half_fig()
 ks = range(1, len(e_emu) + 1)
 ax.axhline(e0, color=AMBER, lw=1.0)
-ax.text(0.8, e0 - 0.17, "exact %.2f" % e0, color="black", fontsize=6.5, ha="left")
-ax.plot(ks, e_emu, "-^", color=GREEN, ms=4.5, label="emulator")
-ax.plot(ks, e_cq, "D", color=PINK, ms=5.5, mfc="none", mew=1.0, label="CUDA-Q")
-for k, v in zip(ks, e_emu):
-    ax.annotate("%.2f" % v, (k, v), xytext=(4, 3), textcoords="offset points", fontsize=6.3)
-ax.set_xticks(list(ks))
-ax.set_xlim(0.7, len(e_emu) + 0.5)
-ax.set_ylim(2.8, 5.35)
+ax.axhline(e0_pol, color=AMBER, lw=1.0, ls="--")
+ax.text(0.78, e0 - 0.1, "exact %.2f" % e0, fontsize=6.3, ha="left", va="top")
+ax.text(0.78, e0_pol - 0.1, "exact %.2f" % e0_pol, fontsize=6.3, ha="left", va="top")
+ax.plot(ks, e_emu, "-^", color=GREEN, ms=4.5, label="A5000, emulator")
+ax.plot(ks, e_cq, "D", color=PINK, ms=5.5, mfc="none", mew=1.0, label="A5000, CUDA-Q")
+ax.plot(range(1, 6), e_pol, "--s", color=DKGREEN, ms=3.5, label="A100, optimised")
+ax.set_xticks(range(1, 6))
+ax.set_xlim(0.7, 5.55)
+ax.set_ylim(0.6, 5.5)
 ax.set_xlabel("Krylov dimension $K$")
-ax.set_ylabel("$E_0$ estimate")
+ax.set_ylabel("energy estimate")
 ax.legend(loc="upper right")
 save(fig, "fig_convergence")
 
@@ -231,7 +235,7 @@ ax.set_xticks([1, 2, 4, 8, 16, 32])
 ax.set_xticklabels(["1", "2", "4", "8", "16", "32"])
 ax.minorticks_off()
 ax.set_xlabel("Trotter steps $n_T$")
-ax.set_ylabel("Trotter error in $E_0$")
+ax.set_ylabel("Trotter error")
 handles = [Line2D([], [], color=c, marker="o", ms=3, label="$n_Q=%d$" % nq) for c, nq in zip(shades, sorted(k2))]
 handles += [Line2D([], [], color="black", ls="-", label="$K=2$"),
             Line2D([], [], color="black", ls="--", marker="s", ms=3, mfc="white", label="$K=4$")]
@@ -240,14 +244,38 @@ ax.legend(handles=handles, loc="lower left", ncol=2, columnspacing=0.6, fontsize
 save(fig, "fig_trotter_error")
 
 
-# ── Strong scaling at nQ = 23 on the A5000 cluster (data of Output_Plots/strongscaling.py) ──
-gpu_data = {"$C=1$": [5832.2, 4020.1, 2096.2], "$C=2$": [5949.8, 3791.2, 1958.4],
-            "$C=4$": [6758.0, 4499.9, 2341.2]}                       # ms, 1-3 GPUs
+# ── GPU strong scaling at nQ = 23 on the A5000 cluster: Experiment 3 (five runs, medians,
+#    min-max bars), original emulator and optimised emulator with C = 1, 2, 4 ──
+E3 = os.path.join(HERE, "Experiment3")
+e3 = {}
+for r in csv.DictReader(open(os.path.join(E3, "e3_scaling.csv"))):
+    e3.setdefault((r["code"], int(r["C"]), int(r["ranks"])), []).append(float(r["compute_ms"]) / 1e3)
+fig, ax = half_fig()
+R = [1, 2, 3]
+for (code, C), lab, c, m, ls in ((("optimised", 1), "$C=1$", BLUE, "o", "-"), (("optimised", 2), "$C=2$", GREEN, "s", "-"),
+                                  (("optimised", 4), "$C=4$", AMBER, "^", "-"),
+                                  (("original", 1), "original", DKGREEN, "v", "-.")):
+    med = [statistics.median(e3[(code, C, n)]) for n in R]
+    lo = [med[i] - min(e3[(code, C, n)]) for i, n in enumerate(R)]
+    hi = [max(e3[(code, C, n)]) - med[i] for i, n in enumerate(R)]
+    ax.errorbar(R, med, yerr=[lo, hi], fmt=ls + m, color=c, ms=3, capsize=1.5, elinewidth=0.6, label=lab)
+    print("Exp 3  %-9s C=%d  medians %s" % (code, C, ", ".join("%.3f" % v for v in med)))
+t1 = statistics.median(e3[("optimised", 1, 1)])
+ax.plot(R, [t1, t1 / 2, t1 / 3], "--", color=GRAY, lw=1.0, label="ideal")
+ax.set_xticks(R)
+ax.set_xlim(0.85, 3.15)
+ax.set_ylim(0.8, 5.8)
+ax.set_xlabel("GPUs (one per node)")
+ax.set_ylabel("time (s)")
+ax.legend(loc="upper right", labelspacing=0.15, handlelength=1.8)
+save(fig, "fig_gpu_scaling")
+
+# ── CPU strong scaling at nQ = 23 on the A5000 cluster (data of Output_Plots/strongscaling.py) ──
 cpu_data = {"16 threads": [88133, 58954, 31498], "32 threads": [86825, 58461, 31403],
             "64 threads": [88824, 59488, 33427]}                     # ms, 1-3 ranks
-for name, data, ref, xlab, ylim in (("fig_gpu_scaling", gpu_data, "$C=1$", "GPUs (one per node)", (1.5, 7.2)),
-                                    ("fig_cpu_scaling", cpu_data, "32 threads", "MPI ranks (one per node)", (25, 95))):
-    fig, ax = half_fig()
+for name, data, ref, xlab, ylim in (("fig_cpu_scaling", cpu_data, "32 threads", "MPI ranks (one per node)", (25, 95)),):
+    fig, ax = plt.subplots(figsize=(FULL, HALF_H))   # full column width, same height as fig_nsys beside it
+    fig.subplots_adjust(left=0.115, right=0.985, bottom=0.215, top=0.965)
     for (lab, t), c, m in zip(data.items(), [BLUE, GREEN, AMBER], ["o", "s", "^"]):
         ax.plot([1, 2, 3], [v / 1e3 for v in t], "-" + m, color=c, label=lab)
     t1 = data[ref][0] / 1e3
@@ -331,8 +359,8 @@ save(fig, "speedup")
 
 fig, ax = half_fig()
 c1 = [orig_4gpu[n] for n in NQP]
-for lab, vals, c, m in (("$C=1$", c1, GREEN, "o"), ("$C=2$", [v * r for v, r in zip(c1, r_c2)], BLUE, "s"),
-                        ("$C=4$", [v * r for v, r in zip(c1, r_c4)], RED, "^")):
+for lab, vals, c, m in (("$C=1$", c1, BLUE, "o"), ("$C=2$", [v * r for v, r in zip(c1, r_c2)], GREEN, "s"),
+                        ("$C=4$", [v * r for v, r in zip(c1, r_c4)], AMBER, "^")):   # colours as fig_gpu_scaling
     ax.semilogy(NQP, [v / 1e3 for v in vals], "-" + m, color=c, ms=2.6, label=lab)
 ax.set_xticks(list(range(10, 29, 4)))
 ax.set_xlabel("$n_Q$")
@@ -341,21 +369,6 @@ time_axis(ax)
 ax.set_ylim(0.004, 900)
 ax.legend(loc="upper left", labelspacing=0.15, handlelength=1.8)
 save(fig, "fig_polaris_coarsening")
-
-# correctness at nQ = 10, J = 1 (optimised emulator; values in the paper text)
-fig, ax = half_fig()
-e_pol = [5.00, 2.37, 1.70, 1.42, 1.39]
-ax.axhline(1.1958, color=AMBER, lw=1.0)
-ax.text(0.8, 1.1958 - 0.38, "exact 1.20", fontsize=6.5)
-ax.plot(range(1, 6), e_pol, "-s", color=DKGREEN, ms=3.5)
-for k, v in zip(range(1, 6), e_pol):
-    ax.annotate("%.2f" % v, (k, v), xytext=(4, 3), textcoords="offset points", fontsize=6.3)
-ax.set_xticks(range(1, 6))
-ax.set_xlim(0.6, 5.9)
-ax.set_ylim(0.6, 5.5)
-ax.set_xlabel("Krylov dimension $K$")
-ax.set_ylabel("$E_0$ estimate")
-save(fig, "fig_polaris_correctness")
 
 # per-kernel GPU time per rank at nQ = 16 on the A5000 cluster (Nsight Systems, original emulator)
 kernels = ["reduce", "X", "RXX", "RYY", "RZZ", "H", "CX", "insert", "extract", "Sdg", "Y", "Z"]
