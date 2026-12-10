@@ -28,7 +28,8 @@ PARTITION=debug
 TIME=01:00:00
 EXTRA_SBATCH=""                                   # other sbatch options, e.g. "--exclude=node5"
 GPU_ARCH=sm_86                                    # nvcc target of the emulator: sm_86 RTX A5000, sm_80 A100, sm_70 V100
-CUDA_HOME=/usr/local/cuda
+MODULES=""                                        # modules to load in the job, e.g. "cuda/12.6"; empty on the teaching cluster
+CUDA_HOME=/usr/local/cuda                         # a CUDA module that sets CUDA_HOME takes precedence
 MPI_HOME=/usr/lib64/openmpi                       # OpenMPI bin/ and lib/
 MPI_INCLUDE=/usr/include/openmpi-x86_64
 MPI_LAUNCH="srun --mpi=pmix"                      # starts the MPI ranks when there is more than one GPU

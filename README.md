@@ -80,14 +80,14 @@ bash run_cudaq.sh        # the CUDA-Q baseline (Experiments/Experiment1/cudaq_mp
 | `NT` | Trotter steps per Krylov index |
 | `NODES`, `GPUS_PER_NODE` | resources: one MPI rank per GPU; the Krylov indices 1, ..., K − 1 are split over the ranks |
 | `FUSION` | CUDA-Q only: gate fusion `off` (every gate applied on its own, as in the emulator) or `on` (CUDA-Q's default) |
-| site settings | partition, time limit, `GPU_ARCH` (`sm_86` RTX A5000, `sm_80` A100, `sm_70` V100), CUDA, OpenMPI and CUDA-Q paths, MPI launcher |
+| site settings | partition, time limit, `GPU_ARCH` (`sm_86` RTX A5000, `sm_80` A100, `sm_70` V100), modules to load (`MODULES`, for example `cuda/12.6`), CUDA, OpenMPI and CUDA-Q paths, MPI launcher |
 
 Each script submits itself with `sbatch` for `NODES` nodes with `GPUS_PER_NODE` GPUs each, builds its code, writes
 `input.txt` and runs it. Run inside an allocation (`salloc`), it starts at once. The job output is
 `Run/logs/<code>_<job id>.out`, and the job's folder in `Run/work/` holds the input, the program output and
 `convergence.txt`, which lists the KQD energy at every Krylov dimension and the exact value. A job reads `params.txt`
 when it starts, so do not edit the file while a job is still queued. To keep several settings files, pass one with
-`PARAMS=/path/to/file bash run_emulator.sh`. The emulator needs about 3.5 statevectors of nQ + 1 qubits per GPU, so it
+`PARAMS=/path/to/file bash run_emulator.sh`; the file must be on a file system that the compute nodes see (not `/tmp`). The emulator needs about 3.5 statevectors of nQ + 1 qubits per GPU, so it
 runs up to nQ = 27 on a 24 GB RTX A5000 and nQ = 28 on a 40 GB A100.
 
 For these runs, `Polaris_HiPC/linebyline_polaris.cu` reads an optional n_T from `input.txt` (4 by default) and accepts

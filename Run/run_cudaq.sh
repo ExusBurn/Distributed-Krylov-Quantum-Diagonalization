@@ -8,6 +8,7 @@
 
 if [ -n "$RUN_DIR" ]; then HERE=$RUN_DIR; else HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); fi
 PARAMS=${PARAMS:-$HERE/params.txt}     # another settings file: PARAMS=/path/to/file bash run_cudaq.sh
+[ -f "$PARAMS" ] || { echo "Settings file not found: $PARAMS (it must be on a file system the compute nodes see)"; exit 1; }
 source "$PARAMS"
 NRANKS=$((NODES * GPUS_PER_NODE))
 
@@ -22,6 +23,10 @@ if [ -z "$SLURM_JOB_ID" ]; then
 fi
 
 # ---- run (inside the job) ----
+if [ -n "$MODULES" ]; then
+    command -v module >/dev/null 2>&1 || { echo "MODULES is set but the module command is not available"; exit 1; }
+    module load $MODULES || { echo "module load $MODULES FAILED"; exit 1; }
+fi
 REPO=$(cd "$HERE/.." && pwd)
 WORK=$HERE/work/cudaq_fusion_${FUSION}_nQ${NQ}_K${K}_nT${NT}_$SLURM_JOB_ID
 mkdir -p "$WORK" && cd "$WORK"

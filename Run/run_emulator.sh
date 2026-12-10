@@ -7,6 +7,7 @@
 
 if [ -n "$RUN_DIR" ]; then HERE=$RUN_DIR; else HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); fi
 PARAMS=${PARAMS:-$HERE/params.txt}     # another settings file: PARAMS=/path/to/file bash run_emulator.sh
+[ -f "$PARAMS" ] || { echo "Settings file not found: $PARAMS (it must be on a file system the compute nodes see)"; exit 1; }
 source "$PARAMS"
 NRANKS=$((NODES * GPUS_PER_NODE))
 
@@ -21,6 +22,10 @@ if [ -z "$SLURM_JOB_ID" ]; then
 fi
 
 # ---- run (inside the job) ----
+if [ -n "$MODULES" ]; then
+    command -v module >/dev/null 2>&1 || { echo "MODULES is set but the module command is not available"; exit 1; }
+    module load $MODULES || { echo "module load $MODULES FAILED"; exit 1; }
+fi
 REPO=$(cd "$HERE/.." && pwd)
 export PATH=$MPI_HOME/bin:$CUDA_HOME/bin:$PATH
 export LD_LIBRARY_PATH=$MPI_HOME/lib:$CUDA_HOME/lib64:$LD_LIBRARY_PATH
