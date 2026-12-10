@@ -13,13 +13,14 @@
 # Quantum Krylov Diagonalisation — CUDA-Q Single-GPU Run + Nsight Systems
 # ─────────────────────────────────────────────────────────────────────
 
-export PATH=/scratch/aadithyaiyer/cudaq_install/cudaq/bin:$PATH
-export LD_LIBRARY_PATH=/scratch/aadithyaiyer/cudaq_install/cudaq/lib:$LD_LIBRARY_PATH
+CUDAQ_HOME=${CUDAQ_HOME:-$HOME/cudaq_install/cudaq}   # CUDA-Q install prefix (holds bin/nvq++)
+export PATH=$CUDAQ_HOME/bin:$PATH
+export LD_LIBRARY_PATH=$CUDAQ_HOME/lib:$LD_LIBRARY_PATH
 
 export PATH=/usr/lib64/openmpi/bin:$PATH
 export LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:$LD_LIBRARY_PATH
 
-SRCDIR=/scratch/aadithyaiyer/FinalProject/CUDAQ
+SRCDIR=${SLURM_SUBMIT_DIR:-$(pwd)}   # submit from this folder
 BINARY=$SRCDIR/kqd_single
 INPUT=$SRCDIR/input.txt
 

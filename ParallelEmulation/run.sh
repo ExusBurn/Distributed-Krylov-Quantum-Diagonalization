@@ -14,7 +14,7 @@ export PATH=/usr/lib64/openmpi/bin:/usr/local/cuda/bin:$PATH
 export LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:/usr/local/cuda/lib64:$LD_LIBRARY_PATH
 export CPLUS_INCLUDE_PATH=/usr/include/openmpi-x86_64
 
-SRCDIR=/scratch/aadithyaiyer/FinalProject/ParallelEmulation
+SRCDIR=${SLURM_SUBMIT_DIR:-$(pwd)}   # submit from this folder
 SOURCE=$SRCDIR/linebyline.cu
 BINARY=$SRCDIR/kqd_sweep
 

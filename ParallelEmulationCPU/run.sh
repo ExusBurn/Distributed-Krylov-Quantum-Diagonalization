@@ -48,7 +48,7 @@ export PATH=/usr/lib64/openmpi/bin:$PATH
 export LD_LIBRARY_PATH=/usr/lib64/openmpi/lib:$LD_LIBRARY_PATH
 export CPLUS_INCLUDE_PATH=/usr/include/openmpi-x86_64
 
-SRCDIR=/scratch/aadithyaiyer/FinalProject/ParallelEmulationCPU
+SRCDIR=${SLURM_SUBMIT_DIR:-$(pwd)}   # submit from this folder
 SOURCE=$SRCDIR/kqd_openmp.cpp
 BINARY=$SRCDIR/kqd_openmp
 

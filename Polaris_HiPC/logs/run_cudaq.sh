@@ -4,9 +4,9 @@
 #PBS -l walltime=01:00:00
 #PBS -l filesystems=home:eagle
 #PBS -q debug
-#PBS -A DFTCalculations
-#PBS -o /lus/eagle/projects/DFTCalculations/aadithya_1/download/FinalProject_PP_Publication/CUDAQ/kqd_cudaq_2.out
-#PBS -e /lus/eagle/projects/DFTCalculations/aadithya_1/download/FinalProject_PP_Publication/CUDAQ/kqd_cudaq_2.err
+#PBS -A <project>
+#PBS -o <work-dir>/kqd_cudaq_2.out
+#PBS -e <work-dir>/kqd_cudaq_2.err
 #PBS -m abe
 #PBS -M <your-email>
 
@@ -15,7 +15,7 @@ set -euo pipefail
 module purge
 module load cuda/12.9
 
-WORK_DIR=/lus/eagle/projects/DFTCalculations/aadithya_1/download/FinalProject_PP_Publication/CUDAQ
+WORK_DIR=<work-dir>   # folder with cudaQ_mgpu.cpp, input.txt and the CUDA-Q install
 cd "$WORK_DIR"
 source "$WORK_DIR/cudaq-install/set_env.sh"
 

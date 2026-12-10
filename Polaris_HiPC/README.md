@@ -29,8 +29,8 @@ echo "1.0 1.0 1.0 20" > input.txt                 # one test case per line: JX J
 ./kqd_4gpu                                        # writes kqd_results.txt
 ```
 
-`logs/run_cudaq.sh` is the PBS script of the run in the paper (queue, account and output
-paths are specific to our allocation; the e-mail line is blanked).
+`logs/run_cudaq.sh` is the PBS script of the run in the paper (the project, the work directory
+and the e-mail line are replaced by placeholders; set them for your allocation).
 
 ## logs/
 

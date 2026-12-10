@@ -1,160 +1,115 @@
-# Distributed Krylov Quantum Diagonalization
+# Evolve Once, Measure Many
 
-A distributed, GPU-accelerated statevector simulator for **Krylov Quantum Diagonalization (KQD)** applied to the Heisenberg XXX spin chain. This project implements and benchmarks three backends — CUDA/MPI, CUDA-Q, and OpenMP/MPI — achieving a **6.2× speedup** over the CUDA-Q baseline at 23 qubits.
+A distributed multi-GPU statevector emulator for **Krylov quantum diagonalisation (KQD)**, written in CUDA and MPI.
+This is the code of the paper
 
-*Final project for Parallel Programming, Department of Computational and Data Sciences, IISc Bangalore.*
+> A. Iyer, N. Shah and P. Motamarri, "Evolve Once, Measure Many: Accelerating Statevector Simulation of Krylov
+> Quantum Diagonalisation on Distributed Multi-GPU Systems", *IEEE International Conference on High Performance
+> Computing, Data, and Analytics (HiPC 2026)*.
 
----
+KQD estimates the ground-state energy of a many-body Hamiltonian. It evolves a reference state |ψ0⟩ with
+U = e^{−iH dt}, measures the first-row matrix elements S(k) = ⟨ψ0|U^k|ψ0⟩ and H(k) = ⟨ψ0|H U^k|ψ0⟩ with the efficient
+Hadamard test, and solves the small generalised eigenvalue problem H̃c = λS̃c classically. Quantum hardware is noisy and
+scarce, so KQD is checked and tuned on exact statevector simulators first. Circuit-level simulators such as CUDA-Q run
+the expensive Trotter evolution again for every matrix element, four times for every Krylov index k.
 
-## Background
+## Key ideas
 
-The time-independent Schrödinger equation Ĥψ = Eψ governs many-body quantum systems. For a system of just 20 atoms, the Hamiltonian is a 2²⁰ × 2²⁰ matrix — making exact diagonalization classically infeasible.
+1. **Evolve once, measure many.** For a fixed k, every measurement uses the same evolved state U^k|ψ0⟩. The emulator
+   owns the statevector, so it evolves once and gives each measurement a device-to-device copy. The matrix elements are
+   still ancilla expectation values, as on hardware.
+2. **One Krylov index per GPU.** The Krylov indices are independent. Each MPI rank (one GPU) takes its own indices, and
+   the only communication is one reduction of four doubles per k to rank 0. No statevector moves between GPUs or nodes.
+3. **qHiPSTER-style kernels on GPUs.** Each gate updates disjoint amplitude pairs (or quartets), one group per thread,
+   following the index arithmetic of Intel's qHiPSTER CPU simulator. Each two-qubit rotation R_XX, R_YY, R_ZZ is one
+   4×4 kernel, so a Trotter bond costs 3 sweeps of the statevector instead of 21 gates in the CUDA-Q circuit. The
+   evolution runs only on the half of the array where the ancilla is |1⟩.
 
-**Krylov Quantum Diagonalization** sidesteps this by building a compact Krylov subspace via time-evolved quantum states |e^{−iHkt}ψ₀⟩, extracting matrix elements through the Efficient Hadamard Test, and solving the resulting Generalized Eigenvalue Problem (GEVP) classically:
+Three systems-level optimisations (one Trotter evolution per k instead of two, buffers allocated once instead of about
+900 `cudaMalloc`/`cudaFree` pairs, one persistent reduction scalar) give 3.0× at 28 qubits on Polaris and 1.35× at
+26 qubits on one RTX A5000.
 
-$$\tilde{H}\vec{c} = E\tilde{S}\vec{c}$$
+## Main results
 
-Because the Krylov matrices are Toeplitz (due to Trotterized time evolution), only the first row of the projected Hamiltonian H̃ and overlap matrix S̃ need to be computed:
+1D Heisenberg chain, double precision. The emulator gives the same energies as CUDA-Q at every size.
 
-$$S(k) = \langle\psi_0|U^k|\psi_0\rangle, \quad H(k) = \langle\psi_0|HU^k|\psi_0\rangle$$
-
-
----
-
-## Implementations
-
-### 1. `CUDAQ.cpp` — CUDA-Q Baseline
-
-Uses NVIDIA's [CUDA-Q](https://github.com/NVIDIA/cuda-quantum) C++ framework (`cudaq::observe`) for high-level quantum circuit simulation. This serves as the correctness reference and performance baseline.
-
-**Key features:**
-- High-level gate application via CUDA-Q primitives
-- Efficient Hadamard Test for Re/Im extraction of S(k) and H(k)
-- Jacobi iterative diagonalization for the GEVP solve
-
-### 2. `linebyline.cu` — CUDA/MPI (Primary Implementation)
-
-Hand-written CUDA kernels operating directly on the statevector array, bypassing CUDA-Q abstractions. Three-way MPI task parallelism distributes Krylov vectors k=1,2,3 across 3 GPU ranks (emulating IBM Kingston, Fez, Marrakesh).
-
-**Kernel suite:**
-- **Single-qubit gates** (`apply_x_gate`, `_y`, `_z`, `_hadamard`, `_s`, `_sdg`, `_cx`, `_rz`): bit-arithmetic paired-amplitude indexing from qHiPSTER; 256 threads/block with compile-time coarsening factor C ∈ {1, 2, 4}
-- **Fused 4×4 two-qubit gates** (`apply_rxx`, `apply_ryy`, `apply_rzz`): single kernel per gate instead of ~10 decomposed gates; three-segment index decomposition (inner/mid/outer) selects the four coupled amplitudes
-- **Shared-memory tree reduction** (`reduce_x_expectation`): two-stage reduction with 256-element `__shared__` array and single `atomicAdd` per block, computing ⟨X_anc⟩ = P(anc=0) − P(anc=1)
-- **Ancilla-sector helpers** (`extract_odd_sector`, `insert_odd_sector`): compact the full 2^{nQ+1} statevector to the system-only buffer during Trotter, halving DRAM traffic
-
-**Key optimisations:**
-- **Statevector reuse**: Trotter evolution is run once per rank; `cudaMemcpyDeviceToDevice` branches the result into four measurement buffers (sv_s, sv_s_im, sv_re, sv_im), eliminating 3 of every 4 Trotter sweeps required by the IBM circuit-based reference
-- **Second-order Suzuki-Trotter**: even steps apply RXX→RYY→RZZ over even-then-odd bonds; odd steps reverse both bond order and gate sequence (RZZ→RYY→RXX), cancelling O(δt²) errors at no extra kernel cost
-- **Compile-time coarsening**: C=2 gives optimal throughput-per-watt by raising arithmetic intensity without over-serialising threads
-
-### 3. `kqd_openmp.cpp` — OpenMP/MPI CPU Port
-
-Mirrors every CUDA kernel structurally with identical bit-arithmetic index formulas. Uses `#pragma omp parallel for` with benchmarked `static` vs `dynamic` scheduling.
-
-**Key findings:**
-- Static scheduling gives sequential DRAM access and hardware prefetching — dynamic causes cache-line thrashing across the 2^{nQ} statevector
-- OpenMP `reduction(+:val)` is the CPU equivalent of shared-memory tree + `atomicAdd`, expressed in one directive
-- C++ move semantics on `std::vector<double2>` give zero-copy statevector branching, the CPU equivalent of `cudaMemcpyDeviceToDevice`
-
----
-
-## Algorithm: Efficient Hadamard Test
-
-For each k ∈ {1, 2, 3}, the pipeline is:
-
-```
-PREP  →  U(k·dt) via Trotter  →  UNPREP(Pauli)  →  ⟨X_anc⟩
-```
-
-1. **PREP**: Hadamard on ancilla q₀, then CX(q₀ → q_mid) to entangle ancilla with system
-2. **U(t)**: Second-order Suzuki-Trotter with alternating forward/reverse bond sweeps (RXX, RYY, RZZ)
-3. **UNPREP**: CX reverse, then basis change (H or S†+H on ancilla) to extract Re or Im
-4. **Measure ⟨X_anc⟩**: Global reduction over the statevector
-
-Since each Krylov vector only depends on |ψ₀⟩, the k=1,2,3 computations are fully independent — ideal for MPI task parallelism with a single `MPI_Gather` of 12 doubles at the end.
-
-The time step is set as dt = π / ‖H‖, where ‖H‖ = max(|λ_min|, |λ_max|) from the spectrum of the Heisenberg chain.
-
----
-
-## Results
-
-**Setup**: JX = JY = JZ = 0.5, Krylov dim K = 4, Trotter steps = 4. GPU: NVIDIA RTX A5000 ×3 with MPI. CPU: 32 OpenMP threads/rank.
-
-| Backend | nQ = 18 | nQ = 23 |
+| Platform | Comparison | Result |
 |---|---|---|
-| OMP Dynamic | baseline (slowest) | baseline |
-| CUDA-Q | ~5× faster than OMP Dynamic | — |
-| OMP Static | ~5× faster than OMP Dynamic | similar to CUDA-Q |
-| **CUDA/MPI** | **2.8×** over CUDA-Q | **6.2×** over CUDA-Q |
+| One RTX A5000 | optimised emulator vs CUDA-Q, gate fusion off | **4.1×** at 26 qubits (30.5 s vs 126.0 s) |
+| Three nodes, one RTX A5000 each, 1 Gb/s Ethernet | original emulator vs CUDA-Q, both over MPI, gate fusion off | **3.2×** at 26 qubits (13.4 s vs 42.7 s) |
+| One Polaris node, 4 × A100 (ALCF) | optimised emulator vs CUDA-Q MQPU, default settings | **3.3–5.7×** for 10–28 qubits; 28 qubits in 20.8 s vs 99.9 s |
 
-**Strong scaling (nQ = 23):**
-- GPU: ~6s (1 GPU) → **2.10s (3 GPUs, COARSEN=2)** — near-ideal scaling
-- CPU: ~88s (1 rank) → **31.40s (3 ranks)** — near-ideal scaling
+Limitations: the copies cost memory, so the emulator reaches 28+1 qubits on a 40 GB A100, where CUDA-Q reaches 30. With
+gate fusion on, CUDA-Q is faster than the emulator at large sizes on the A5000.
 
-**Per-kernel profiling (Nsight Systems)**: `reduce_x_expect` is the single most expensive kernel (~1.13ms/rank), justifying the shared-memory tree design. Load is balanced near-perfectly across all three ranks.
+## Repository layout
 
-**Convergence**: All three backends produce identical E₀ estimates at every K, converging from 5.0 (K=1) toward E₀^exact ≈ 3.04, validating correctness of the hand-written kernels.
+| Folder | Contents |
+|---|---|
+| `Polaris_HiPC/` | The optimised emulator (`linebyline_polaris.cu`) and the CUDA-Q MQPU baseline (`cudaQ_mqpu.cpp`) of the Polaris experiments; `as_run/` holds the exact sources that produced the paper's Polaris numbers; `logs/` the CUDA-Q run. See its README. |
+| `Experiments/` | The camera-ready experiments on the RTX A5000 cluster (Experiment 1: one GPU and three nodes; Experiment 2: Trotter error; Experiment 3: `cudaMalloc` latency and strong scaling), and the scripts that draw the paper's figures. See its README. |
+| `ParallelEmulation/` | The original CUDA+MPI emulator (`linebyline.cu`) and its profiling version. |
+| `ParallelEmulationCPU/` | The OpenMP+MPI CPU port (`kqd_openmp.cpp`). |
+| `CUDAQ/` | The first CUDA-Q baseline (`CUDAQ.cpp`). |
+| `Output_Plots/` | Plotting scripts and Nsight Systems kernel summaries of the original runs. |
+| `Extensions/` | Earlier variants of the emulator and a classical KQD reference, not used for the paper. |
 
----
+## Building and running
 
-## Build & Run
+Requirements: CUDA 11.8 or later, an MPI library, and CUDA-Q for the baselines (0.16.0 on the A5000 cluster, 0.14.2 on Polaris).
+Python 3 with NumPy, SciPy and Matplotlib draws the figures.
 
-### CUDA/MPI
-
-```bash
-nvcc -O3 -arch=sm_80 linebyline.cu -o kqd_cuda \
-     -Xcompiler "-fopenmp" -lmpi -DCOARSEN=2
-
-mpirun -np 3 ./kqd_cuda <nqubits> <jx> <jy> <jz> <krylov_dim> <trotter_steps>
-# Example:
-mpirun -np 3 ./kqd_cuda 20 0.5 0.5 0.5 4 4
-```
-
-Profile with Nsight Systems:
-```bash
-mpirun -np 3 nsys profile --trace=cuda,mpi -o rank%q{OMPI_COMM_WORLD_RANK} ./kqd_cuda 16 0.5 0.5 0.5 4 4
-```
-
-### CUDA-Q
+Optimised emulator, one MPI rank per GPU (use `-arch=sm_80` for the A100, `-arch=sm_86` for the RTX A5000):
 
 ```bash
-nvq++ -O3 CUDAQ.cpp -o kqd_cudaq
-./kqd_cudaq <nqubits> <jx> <jy> <jz> <krylov_dim> <trotter_steps>
+cd Polaris_HiPC
+nvcc -O3 -std=c++17 -arch=sm_80 -DCOARSEN=1 linebyline_polaris.cu -o kqd_polaris -lmpi   # add your MPI flags
+echo "1.0 1.0 1.0 20 5" > input.txt          # JX JY JZ nQ K
+mpiexec -n 4 ./kqd_polaris
 ```
 
-### OpenMP/MPI
+CUDA-Q baseline on four GPUs of one node:
 
 ```bash
-mpicxx -O3 -fopenmp kqd_openmp.cpp -o kqd_omp
-OMP_NUM_THREADS=32 mpirun -np 3 ./kqd_omp <nqubits> <jx> <jy> <jz> <krylov_dim> <trotter_steps>
+nvq++ cudaQ_mqpu.cpp -o kqd_4gpu --target nvidia --target-option mqpu,fp64
+echo "1.0 1.0 1.0 20" > input.txt            # one case per line: JX JY JZ nQ
+./kqd_4gpu
 ```
 
----
+The A5000 experiments are SLURM scripts: submit each `run*.sh` from its own folder in `Experiments/`
+(`sbatch run.sh`). Each script builds its binary, writes a CSV next to itself and keeps per-run logs.
+The input format is `JX JY JZ nQ [K] [n_T]` (defaults K = 4, n_T = 4).
 
-## Dependencies
+## Reproducing the figures
 
-- CUDA ≥ 11.0 (sm_80 for A5000/RTX 3000+)
-- MPI (OpenMPI or MPICH)
-- NVIDIA CUDA-Q (for `CUDAQ.cpp` only)
-- C++17-compatible compiler
+| Figure of the paper | Script | Data |
+|---|---|---|
+| Fig. 1 (KQD loop and pipeline) | `Experiments/plot_kqd_diagram.py` | none |
+| Figs. 2–12 | `Experiments/plot_paper_figs.py` (run from `Experiments/`) | the CSVs and logs of `Experiments/`, the Polaris values listed in the script |
 
----
+`Experiments/Experiment2/exact_propagator_ref.py` separates the Trotter error from the Krylov error with the exact
+propagator, and `Experiments/Experiment2/full_matrix_check.py` checks the first-row (Toeplitz) reconstruction against the
+full projected matrices.
 
-## Future Directions
+## Origin
 
-- **Coalesced statevector layout**: restructure amplitudes so that those coupled by two-qubit gates are contiguous in memory, improving warp-level access for RXX/RYY/RZZ
-- **Stream-parallel expectation values**: assign one CUDA stream per Pauli term in H for fully overlapped execution within a single pass
-- **Real QPU deployment**: treat IBM Fez, Kingston, and Marrakesh each as an MPI-equivalent rank (pending public inter-QPU API availability)
-- **Scale beyond 30+ qubits**: NVLink-enabled statevector sharding, extending Krylov dimension K > 4 for strongly correlated systems
+The code started as the final project of the Parallel Programming course at the Department of Computational and Data
+Sciences, IISc Bangalore, and was extended for the paper.
 
----
+## Citation
 
-## References
+```bibtex
+@inproceedings{iyer2026evolve,
+  author    = {Iyer, Aadithya and Shah, Nihar and Motamarri, Phani},
+  title     = {Evolve Once, Measure Many: Accelerating Statevector Simulation of Krylov Quantum Diagonalisation
+               on Distributed Multi-GPU Systems},
+  booktitle = {IEEE International Conference on High Performance Computing, Data, and Analytics (HiPC)},
+  year      = {2026}
+}
+```
 
-1. E. N. Epperly, L. Lin, Y. Nakatsukasa, "A theory of quantum subspace diagonalization," *SIAM J. Matrix Anal. Appl.*, 2022.
-2. IBM Quantum, "Krylov Quantum Diagonalization," Quantum Learning Course, 2024.
-3. R. Babbush et al., "Diagonalization of large many-body Hamiltonians on a quantum processor," *Nature*, 2024.
-4. M. Smelyanskiy, N. Sawaya, A. Aspuru-Guzik, "qHiPSTER: The Quantum High Performance Software Testing Environment," 2016.
-5. NVIDIA, "CUDA-Q: The platform for hybrid quantum-classical computing," 2024.
-6. M. Suzuki, "General theory of fractal path integrals," *J. Math. Phys.*, 1991.
+## Acknowledgements
+
+This research used resources of the Argonne Leadership Computing Facility, a U.S. Department of Energy (DOE) Office of
+Science user facility at Argonne National Laboratory, under Contract No. DE-AC02-06CH11357. We thank the Department of
+Computational and Data Sciences at IISc for access to its GPU cluster.
