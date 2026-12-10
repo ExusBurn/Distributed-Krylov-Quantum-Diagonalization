@@ -17,7 +17,7 @@ Optimised emulator (one MPI rank per GPU):
 ```bash
 # adjust the MPI include and library flags to your system
 nvcc -O3 -std=c++17 -arch=sm_80 -DCOARSEN=1 linebyline_polaris.cu -o kqd_polaris -lmpi
-echo "1.0 1.0 1.0 20 5" > input.txt              # JX JY JZ nQ K
+echo "1.0 1.0 1.0 20 5" > input.txt              # JX JY JZ nQ K [n_T]
 mpiexec -n 4 --ppn 4 ./kqd_polaris
 ```
 
@@ -50,5 +50,7 @@ paper's energies are computed from the logged matrix elements with the current s
 timings are unaffected, because the solve is outside the timed region.
 
 `as_run/` holds the exact `linebyline_polaris.cu` and `cudaQ_mqpu.cpp` that produced the paper's
-Polaris numbers, before the eigensolver fix. They differ from the files above only in the five
-lines of the complex Jacobi rotation in `jacobi_eigh`.
+Polaris numbers, before the eigensolver fix. They differ from the files above in the five lines
+of the complex Jacobi rotation in `jacobi_eigh`. In addition, `linebyline_polaris.cu` now reads an optional
+n_T from `input.txt` (`JX JY JZ nQ K [n_T]`, 4 by default) and accepts K up to 64 and any number of GPUs, for
+the runs of `Run/`; with the paper's inputs it behaves as before.

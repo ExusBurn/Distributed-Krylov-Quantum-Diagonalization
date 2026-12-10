@@ -1,0 +1,37 @@
+# =============================================================================
+#  Inputs of run_emulator.sh and run_cudaq.sh. Edit this file, then from this folder:
+#      bash run_emulator.sh     the CUDA + MPI emulator (Polaris_HiPC/linebyline_polaris.cu)
+#      bash run_cudaq.sh        the CUDA-Q baseline (Experiments/Experiment1/cudaq_mpi.cpp)
+#  Each script submits itself to SLURM with the resources below and prints the KQD energy
+#  at every Krylov dimension 1..K. A job reads this file when it starts, so do not edit it
+#  while a job is still waiting in the queue.
+# =============================================================================
+
+# 1D Heisenberg chain, open boundaries: H = sum_i ( JX X_i X_i+1 + JY Y_i Y_i+1 + JZ Z_i Z_i+1 )
+NQ=20            # number of qubits (spins); the statevector has NQ+1 qubits (one ancilla)
+JX=1.0
+JY=1.0           # keep JX = JY: the efficient Hadamard test of the codes needs it
+JZ=1.0           # the CUDA-Q code skips a case in which any J is zero
+K=20             # Krylov dimension (the emulator accepts up to 64)
+NT=64            # Trotter steps per Krylov index; increase it with K (see README)
+
+# Resources: one MPI rank per GPU. The Krylov indices 1..K-1 are split over the ranks,
+# so at most K-1 GPUs are busy.
+NODES=1
+GPUS_PER_NODE=1
+
+# CUDA-Q only
+FUSION=off       # off: every gate applied on its own, as in the emulator; on: CUDA-Q's default gate fusion
+
+# Site settings (RTX A5000 teaching cluster)
+PARTITION=debug
+TIME=01:00:00
+EXTRA_SBATCH=""                                   # other sbatch options, e.g. "--exclude=node5"
+GPU_ARCH=sm_86                                    # nvcc target of the emulator: sm_86 RTX A5000, sm_80 A100, sm_70 V100
+CUDA_HOME=/usr/local/cuda
+MPI_HOME=/usr/lib64/openmpi                       # OpenMPI bin/ and lib/
+MPI_INCLUDE=/usr/include/openmpi-x86_64
+MPI_LAUNCH="srun --mpi=pmix"                      # starts the MPI ranks when there is more than one GPU
+CUDAQ_HOME=/scratch/$USER/cudaq                   # CUDA-Q 0.16.0 install; if there is none, each job installs
+CUDAQ_INSTALLER=/scratch/$USER/install_cuda_quantum_cu12.x86_64   # CUDA-Q from this file on its nodes
+CUBLAS12_DIR=/scratch/$USER/cuda_libs             # CUDA 12 cuBLAS libraries for CUDA-Q

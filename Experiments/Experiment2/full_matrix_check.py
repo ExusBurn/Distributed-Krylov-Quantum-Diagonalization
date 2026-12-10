@@ -1,4 +1,4 @@
-"""Toeplitz first-row reconstruction against the full projected matrices (Reviewer 1, Q2).
+"""Toeplitz first-row reconstruction against the full projected matrices.
 
 In the single-excitation sector, with the same Trotter circuit as the emulator (n_T steps of size
 k*dt/n_T for Krylov index k), build

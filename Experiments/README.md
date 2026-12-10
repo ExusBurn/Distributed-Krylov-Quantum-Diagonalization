@@ -1,11 +1,12 @@
 # Camera-ready experiments (HiPC 2026)
 
-Two experiments promised in the rebuttal, both on the RTX A5000 teaching cluster
-with one GPU. Submit each script from its own folder (`sbatch run.sh`); every script
-builds its binary, writes a CSV next to itself and keeps per-run logs in a `logs*`
-folder.
+The experiments added for the camera-ready paper, all on the RTX A5000 teaching cluster.
+Each folder holds a `params.txt` with the inputs of its scripts, set to the values of the
+paper. Submit each script from its own folder (`sbatch run.sh`); every script builds its
+binary, writes a CSV next to itself and keeps per-run logs in a `logs*` folder. For KQD
+runs with your own settings, use `../Run/` instead (see the main README).
 
-## Experiment 1: equal resources (Reviewer 1)
+## Experiment 1: equal resources
 
 The emulator against CUDA-Q on the same single GPU, nQ = 10..26, J = 0.5, K = 4,
 n_T = 4, three repeats per size (edit `Experiment1/params.txt` to change).
@@ -42,7 +43,7 @@ times, medians, speed-ups and the 1 -> 3 GPU scaling. The emulator energies in
 old Jacobi rotation in the GEVP solve; the timed loop does not include the solve, and the
 CUDA-Q energies of the same run match the reference.
 
-## Experiment 2: Trotter error at fixed Krylov dimension (Reviewer 2)
+## Experiment 2: Trotter error at fixed Krylov dimension
 
 `Experiment2/run.sh` runs the same emulator source at K = 4, J = 0.5 for
 nQ in {10, 16, 20} and n_T in {1, 2, 4, 8, 16, 32} (edit `Experiment2/params.txt`),
@@ -56,9 +57,19 @@ checks the GPU values against the sector Trotter values, and draws
 `fig_trotter_error.png`. The sector Trotter reproduces the paper's Polaris
 convergence values (nQ = 10, J = 1, K = 5: 5.00, 2.37, 1.70, 1.42, 1.39).
 
+## Experiment 3: `cudaMalloc` latency and strong scaling
+
+`Experiment3/run.sh` takes three nodes (one RTX A5000 each) and runs two parts. Part A
+(`cudamalloc_bench.cu`, one GPU) times `cudaMalloc` and `cudaFree` against the request
+size for nQ = 10..28 and writes `e3_malloc.csv`. Part B runs nQ = 23 on 1, 2 and 3 nodes
+with the original emulator (`linebyline.cu`) and the optimised emulator
+(`linebyline_polaris.cu`) at coarsening factors C = 1, 2, 4, interleaved over five repeats,
+and writes `e3_scaling.csv` (the left panel of Fig. 11). Settings as in the paper:
+J = 0.5, K = 4, n_T = 4 (`Experiment3/params.txt`).
+
 ## Figures in the paper
 
-`python plot_paper_figs.py` (from this folder) draws Figs. 2-7 of the camera-ready paper
+`python plot_paper_figs.py` (from this folder) draws Figs. 2-11 of the camera-ready paper
 into `figures/` from the CSVs and logs above (energies are recomputed from the logged
 first-row matrix elements with the current solver). Fig. 4 is the one-GPU run and Fig. 5
 the three-node run above. The strong-scaling times of the original A5000 runs are listed
@@ -77,10 +88,10 @@ fusion on (`e1_cudaq_fused_1gpu.csv`).
 
 Run order on the cluster (each from its own folder):
 `Experiment1/run.sh`, `Experiment1/run_cudaq.sh` (with and without `FUSION=off`),
-`Experiment1/run_optimised.sh`, `Experiment2/run.sh`.
+`Experiment1/run_optimised.sh`, `Experiment1/run_cudaq_mpi.sh`, `Experiment2/run.sh`, `Experiment3/run.sh`.
 Cluster user names in the logs are replaced by `user`.
 
 ## Input format
 
 Both codes read `input.txt` lines of the form `JX JY JZ nQ [K] [n_T]`; the defaults
-K = 4 and n_T = 4 reproduce the original runs. The scripts write this file.
+K = 4 and n_T = 4 reproduce the original runs. The scripts write this file from `params.txt`.

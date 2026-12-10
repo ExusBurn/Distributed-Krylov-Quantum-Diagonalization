@@ -618,26 +618,24 @@ int main(int argc, char **argv) {
     double JX, JY, JZ;
     int nQ;
     int krylov_dim = 8;
+    int trotter_steps = 4;
     {
         std::ifstream f("input.txt");
         if (!f.is_open()) { std::cerr << "Cannot open input.txt\n"; return 1; }
-        // input.txt format: JX JY JZ [nQ] [krylov_dim]
+        // input.txt format: JX JY JZ [nQ] [krylov_dim] [n_T]
         f >> JX >> JY >> JZ;
         if (!(f >> nQ)) nQ = 20;
         if (!(f >> krylov_dim)) krylov_dim = 8;
+        if (!(f >> trotter_steps)) trotter_steps = 4;
     }
     if (krylov_dim < 1) krylov_dim = 1;
-    if (krylov_dim > 8) krylov_dim = 8;
+    if (krylov_dim > 64) krylov_dim = 64;
+    if (trotter_steps < 1) trotter_steps = 1;
 
     MPI_Init(&argc, &argv);
     int rank, nranks;
     MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     MPI_Comm_size(MPI_COMM_WORLD, &nranks);
-
-    if (nranks < 1 || nranks > 8) {
-        if (rank == 0) std::cerr << "ERROR: Supported GPU counts are 1..8.\n";
-        MPI_Abort(MPI_COMM_WORLD, 1);
-    }
 
     int num_gpus;
     cudaGetDeviceCount(&num_gpus);
@@ -647,10 +645,9 @@ int main(int argc, char **argv) {
     if (rank == 0)
         std::cout << "Running on " << nranks << " GPU(s).  COARSEN=" << COARSEN
                   << "  JX=" << JX << " JY=" << JY << " JZ=" << JZ << " nQ=" << nQ
-                  << "  krylov_dim=" << krylov_dim << "\n";
+                  << "  krylov_dim=" << krylov_dim << "  n_T=" << trotter_steps << "\n";
 
     int excBit        = (nQ / 2) + 1;
-    int trotter_steps = 4;
 
     CMat H_proj(nQ, std::vector<Complex>(nQ, 0));
     for (int i = 0; i < nQ; i++) {
