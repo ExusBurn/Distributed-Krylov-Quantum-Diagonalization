@@ -25,9 +25,7 @@ SRCDIR=${SLURM_SUBMIT_DIR:-$(pwd)}
 SOURCE=$SRCDIR/linebyline.cu
 BINARY=$SRCDIR/kqd_e1
 LOGDIR=$SRCDIR/logs_emulator
-REPEATS=${REPEATS:-3}
-NQ_MIN=${NQ_MIN:-10}
-NQ_MAX=${NQ_MAX:-26}
+source $SRCDIR/params.txt      # inputs: edit params.txt in this folder
 
 echo "============================================"
 echo " Job ID : $SLURM_JOB_ID"
@@ -66,7 +64,6 @@ RESULTS=$SRCDIR/e1_emulator_1gpu.csv
 echo "nQ,rep,JX,JY,JZ,K,nT,E0_exact,E0_kqd,abs_err,compute_ms" > $RESULTS
 
 #  Sweep parameters (the A5000 configuration in the paper)
-JX=0.5; JY=0.5; JZ=0.5; K=4; NT=4
 
 cd $WORK
 

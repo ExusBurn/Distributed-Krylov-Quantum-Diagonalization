@@ -54,38 +54,73 @@ gate fusion on, CUDA-Q is faster than the emulator at large sizes on the A5000.
 | `Output_Plots/` | Plotting scripts and Nsight Systems kernel summaries of the original runs. |
 | `Extensions/` | Earlier variants of the emulator and a classical KQD reference, not used for the paper. |
 
-## Building and running
+## Running the codes
 
-Requirements: CUDA 11.8 or later, an MPI library, and CUDA-Q for the baselines (0.16.0 on the A5000 cluster, 0.14.2 on Polaris).
-Python 3 with NumPy, SciPy and Matplotlib draws the figures.
+Requirements: CUDA 11.8 or later, an MPI library, and CUDA-Q for the baselines (0.16.0 on the A5000 cluster, 0.14.2 on
+Polaris). Python 3 with NumPy, SciPy and Matplotlib draws the figures.
 
-Optimised emulator, one MPI rank per GPU (use `-arch=sm_80` for the A100, `-arch=sm_86` for the RTX A5000):
+All codes model the 1D Heisenberg chain with open boundaries and read their inputs from `input.txt`, one case per line,
+`JX JY JZ nQ [K] [n_T]`. The reference state has one flipped spin, so the codes estimate the lowest energy of the
+one-excitation sector and compare it with the exact value of that sector, which they also print.
+
+### RTX A5000 teaching cluster (SLURM)
+
+Each experiment folder holds a `params.txt` with its inputs (qubit range, repeats, couplings, K, n_T), set to the values
+of the paper. Edit `params.txt`, then submit the script from its own folder. Each script builds its binary, writes
+`input.txt` for every case, and writes a CSV next to itself with per-run logs in a `logs*` folder.
+
+| Configuration | Folder | Submit | Output |
+|---|---|---|---|
+| Original emulator, one GPU | `Experiments/Experiment1` | `sbatch run.sh` | `e1_emulator_1gpu.csv` |
+| Optimised emulator, one GPU | `Experiments/Experiment1` | `sbatch run_optimised.sh` | `e1_optimised_1gpu.csv` |
+| CUDA-Q, one GPU, gate fusion on (default) | `Experiments/Experiment1` | `sbatch run_cudaq.sh` | `e1_cudaq_fused_1gpu.csv` |
+| CUDA-Q, one GPU, gate fusion off | `Experiments/Experiment1` | `sbatch --export=ALL,FUSION=off run_cudaq.sh` | `e1_cudaq_nofuse_1gpu.csv` |
+| Original emulator and CUDA-Q (fusion off and on), three nodes over MPI | `Experiments/Experiment1` | `sbatch run_cudaq_mpi.sh` | `e1_emulator_mpi3.csv`, `e1_cudaq_mpi3_nofuse.csv`, `e1_cudaq_mpi3_fused.csv` |
+| Trotter error at fixed K | `Experiments/Experiment2` | `sbatch run.sh` | `e2_trotter_sweep.csv` |
+| `cudaMalloc` latency and strong scaling, three nodes | `Experiments/Experiment3` | `sbatch run.sh` | `e3_malloc.csv`, `e3_scaling.csv` |
+
+The scripts use the cluster's OpenMPI (`/usr/lib64/openmpi`) and CUDA (`/usr/local/cuda`); change the paths at the top
+of a script if yours differ. `FUSION=off` turns CUDA-Q's gate fusion off with `CUDAQ_FUSION_MAX_QUBITS=0` and
+`CUDAQ_FUSION_DIAGONAL_GATE_MAX_QUBITS=0`, so that CUDA-Q applies every gate on its own, as the emulator does.
+
+CUDA-Q on the teaching cluster. Download the CUDA-Q 0.16.0 installer `install_cuda_quantum_cu12.x86_64` from
+<https://github.com/NVIDIA/cuda-quantum/releases> and copy it to `/scratch/$USER/`. `run_cudaq.sh` uses an install in
+`/scratch/$USER/cudaq` if there is one (`CUDAQ_HOME`); otherwise it installs CUDA-Q for the job on the node's local disk
+from this file (`CUDAQ_INSTALLER`) and removes it at the end. `run_cudaq_mpi.sh` always installs it this way on each of
+its nodes. The compute nodes have no CUDA 12 toolkit, so copy the CUDA 12 cuBLAS libraries
+(`libcublas.so.12*`, `libcublasLt.so.12*`) to `/scratch/$USER/cuda_libs`.
+
+### Polaris (ALCF, PBS)
+
+Optimised emulator, one MPI rank per GPU (adjust the MPI include and library flags to your system):
 
 ```bash
+module load cuda/12.9
 cd Polaris_HiPC
-nvcc -O3 -std=c++17 -arch=sm_80 -DCOARSEN=1 linebyline_polaris.cu -o kqd_polaris -lmpi   # add your MPI flags
+nvcc -O3 -std=c++17 -arch=sm_80 -DCOARSEN=1 linebyline_polaris.cu -o kqd_polaris -lmpi
 echo "1.0 1.0 1.0 20 5" > input.txt          # JX JY JZ nQ K
-mpiexec -n 4 ./kqd_polaris
+mpiexec -n 4 --ppn 4 ./kqd_polaris
 ```
 
-CUDA-Q baseline on four GPUs of one node:
+CUDA-Q MQPU baseline on the four GPUs of one node (K = 5 and n_T = 4 are set in the code):
 
 ```bash
 nvq++ cudaQ_mqpu.cpp -o kqd_4gpu --target nvidia --target-option mqpu,fp64
 echo "1.0 1.0 1.0 20" > input.txt            # one case per line: JX JY JZ nQ
-./kqd_4gpu
+./kqd_4gpu                                   # writes kqd_results.txt
 ```
 
-The A5000 experiments are SLURM scripts: submit each `run*.sh` from its own folder in `Experiments/`
-(`sbatch run.sh`). Each script builds its binary, writes a CSV next to itself and keeps per-run logs.
-The input format is `JX JY JZ nQ [K] [n_T]` (defaults K = 4, n_T = 4).
+`Polaris_HiPC/logs/run_cudaq.sh` is the PBS script of the paper's CUDA-Q run (set the project and the work directory).
+The paper's Polaris runs used CUDA-Q 0.14.2 at its default settings, with gate fusion on. To run with fusion off, export
+the two variables above before `./kqd_4gpu` (checked with CUDA-Q 0.16.0). See `Polaris_HiPC/README.md` for the logs and
+the exact sources of the paper's runs.
 
 ## Reproducing the figures
 
 | Figure of the paper | Script | Data |
 |---|---|---|
 | Fig. 1 (KQD loop and pipeline) | `Experiments/plot_kqd_diagram.py` | none |
-| Figs. 2–12 | `Experiments/plot_paper_figs.py` (run from `Experiments/`) | the CSVs and logs of `Experiments/`, the Polaris values listed in the script |
+| Figs. 2–11 | `Experiments/plot_paper_figs.py` (run from `Experiments/`) | the CSVs and logs of `Experiments/`, the Polaris values listed in the script |
 
 `Experiments/Experiment2/exact_propagator_ref.py` separates the Trotter error from the Krylov error with the exact
 propagator, and `Experiments/Experiment2/full_matrix_check.py` checks the first-row (Toeplitz) reconstruction against the
@@ -113,3 +148,6 @@ Sciences, IISc Bangalore, and was extended for the paper.
 This research used resources of the Argonne Leadership Computing Facility, a U.S. Department of Energy (DOE) Office of
 Science user facility at Argonne National Laboratory, under Contract No. DE-AC02-06CH11357. We thank the Department of
 Computational and Data Sciences at IISc for access to its GPU cluster.
+
+The repository was organised and documented with the help of Claude (Anthropic). The code and the results are those of
+the paper.

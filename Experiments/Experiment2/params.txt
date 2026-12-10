@@ -1,0 +1,7 @@
+# Inputs of Experiment2/run.sh (read when the job starts). Values as in the paper.
+NQ_LIST="10 16 20"            # sizes
+NT_LIST="1 2 4 8 16 32"       # Trotter steps per Krylov index
+JX=0.5
+JY=0.5
+JZ=0.5
+K=4                           # Krylov dimension (the CSV holds E0 for K = 1..4)

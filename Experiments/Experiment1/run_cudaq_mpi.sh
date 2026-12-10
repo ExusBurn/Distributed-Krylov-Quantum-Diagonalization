@@ -22,10 +22,8 @@
 SRCDIR=${SLURM_SUBMIT_DIR:-$(pwd)}
 cd $SRCDIR
 NRANKS=${SLURM_NTASKS:-3}
-REPEATS=${REPEATS:-3}
-NQ_MIN=${NQ_MIN:-18}
-NQ_MAX=${NQ_MAX:-26}
-JX=0.5; JY=0.5; JZ=0.5; K=4; NT=4
+source $SRCDIR/params.txt      # inputs: edit params.txt in this folder
+NQ_MIN=$MPI_NQ_MIN; NQ_MAX=$MPI_NQ_MAX
 LAUNCH=${LAUNCH:-"srun --mpi=pmix -n $NRANKS"}
 
 # ---- CUDA-Q on every node's local disk (scratch quota is too small), removed at the end ----

@@ -8,7 +8,7 @@ folder.
 ## Experiment 1: equal resources (Reviewer 1)
 
 The emulator against CUDA-Q on the same single GPU, nQ = 10..26, J = 0.5, K = 4,
-n_T = 4, three repeats per size (set `REPEATS`, `NQ_MIN`, `NQ_MAX` to change).
+n_T = 4, three repeats per size (edit `Experiment1/params.txt` to change).
 
 | script | code | output |
 |---|---|---|
@@ -45,7 +45,7 @@ CUDA-Q energies of the same run match the reference.
 ## Experiment 2: Trotter error at fixed Krylov dimension (Reviewer 2)
 
 `Experiment2/run.sh` runs the same emulator source at K = 4, J = 0.5 for
-nQ in {10, 16, 20} and n_T in {1, 2, 4, 8, 16, 32} (set `NQ_LIST`, `NT_LIST`),
+nQ in {10, 16, 20} and n_T in {1, 2, 4, 8, 16, 32} (edit `Experiment2/params.txt`),
 and writes `e2_trotter_sweep.csv` with E0 at every K.
 
 Afterwards, on the laptop: `python Experiment2/exact_propagator_ref.py`. In the

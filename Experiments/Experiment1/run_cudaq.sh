@@ -67,9 +67,7 @@ SRCDIR=${SLURM_SUBMIT_DIR:-$(pwd)}
 SOURCE=$SRCDIR/cudaq_1gpu.cpp
 BINARY=$SRCDIR/kqd_cudaq_1gpu$TAG
 LOGDIR=$SRCDIR/logs_cudaq$TAG
-REPEATS=${REPEATS:-3}
-NQ_MIN=${NQ_MIN:-10}
-NQ_MAX=${NQ_MAX:-26}
+source $SRCDIR/params.txt      # inputs: edit params.txt in this folder
 
 echo "============================================"
 echo " Job ID : $SLURM_JOB_ID"
@@ -102,7 +100,6 @@ echo "[libs] all shared libraries found ($(ldd "$BINARY" | grep -o 'libnvqir-cus
 RESULTS=$SRCDIR/e1_cudaq${TAG}_1gpu.csv
 echo "nQ,rep,JX,JY,JZ,K,nT,E0_exact,E0_kqd,abs_err,compute_ms,case_wall_s" > $RESULTS
 
-JX=0.5; JY=0.5; JZ=0.5; K=4; NT=4
 
 cd $WORK
 

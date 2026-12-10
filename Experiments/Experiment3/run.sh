@@ -27,9 +27,7 @@ export CPLUS_INCLUDE_PATH=/usr/include/openmpi-x86_64
 
 SRCDIR=${SLURM_SUBMIT_DIR:-$(pwd)}
 cd $SRCDIR
-REPEATS=${REPEATS:-5}
-NQ=${NQ:-23}
-JX=0.5; JY=0.5; JZ=0.5; K=4; NT=4
+source $SRCDIR/params.txt      # inputs: edit params.txt in this folder
 LOGDIR=$SRCDIR/logs_e3; mkdir -p $LOGDIR
 
 echo "============================================"

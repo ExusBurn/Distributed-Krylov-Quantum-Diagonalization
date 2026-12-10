@@ -1,0 +1,16 @@
+# Inputs of the Experiment 1 scripts in this folder (read when the job starts).
+# Values as in the paper. Codes read input.txt lines "JX JY JZ nQ K n_T", which the scripts write from these.
+
+# run.sh, run_optimised.sh, run_cudaq.sh (one GPU): nQ = NQ_MIN..NQ_MAX
+NQ_MIN=10
+NQ_MAX=26
+# run_cudaq_mpi.sh (three nodes): nQ = MPI_NQ_MIN..MPI_NQ_MAX
+MPI_NQ_MIN=18
+MPI_NQ_MAX=26
+
+REPEATS=3      # runs per size
+JX=0.5
+JY=0.5
+JZ=0.5
+K=4            # Krylov dimension
+NT=4           # Trotter steps per Krylov index (the optimised emulator always uses 4)

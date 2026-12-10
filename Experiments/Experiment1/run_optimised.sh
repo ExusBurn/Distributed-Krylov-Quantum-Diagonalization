@@ -26,9 +26,7 @@ SRCDIR=${SLURM_SUBMIT_DIR:-$(pwd)}
 SOURCE=$SRCDIR/../../Polaris_HiPC/linebyline_polaris.cu
 BINARY=$SRCDIR/kqd_e1_opt
 LOGDIR=$SRCDIR/logs_optimised
-REPEATS=${REPEATS:-3}
-NQ_MIN=${NQ_MIN:-10}
-NQ_MAX=${NQ_MAX:-26}
+source $SRCDIR/params.txt      # inputs: edit params.txt in this folder
 
 echo "============================================"
 echo " Job ID : $SLURM_JOB_ID"
@@ -63,7 +61,6 @@ nvcc -std=c++17 -O3 -arch=sm_86 -DCOARSEN=1 \
 RESULTS=$SRCDIR/e1_optimised_1gpu.csv
 echo "nQ,rep,JX,JY,JZ,K,E0_kqd,compute_ms" > $RESULTS
 
-JX=0.5; JY=0.5; JZ=0.5; K=4
 
 cd $WORK
 

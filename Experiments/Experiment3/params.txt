@@ -1,0 +1,8 @@
+# Inputs of Experiment3/run.sh (read when the job starts). Values as in the paper.
+NQ=23          # size of the strong-scaling runs
+REPEATS=5      # runs per configuration
+JX=0.5
+JY=0.5
+JZ=0.5
+K=4            # Krylov dimension
+NT=4           # Trotter steps per Krylov index (the optimised emulator always uses 4)

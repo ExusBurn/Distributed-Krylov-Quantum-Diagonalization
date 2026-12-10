@@ -29,8 +29,7 @@ SRCDIR=${SLURM_SUBMIT_DIR:-$(pwd)}
 SOURCE=$SRCDIR/../Experiment1/linebyline.cu
 BINARY=$SRCDIR/kqd_e2
 LOGDIR=$SRCDIR/logs
-NQ_LIST=${NQ_LIST:-"10 16 20"}
-NT_LIST=${NT_LIST:-"1 2 4 8 16 32"}
+source $SRCDIR/params.txt      # inputs: edit params.txt in this folder
 
 echo "============================================"
 echo " Job ID : $SLURM_JOB_ID"
@@ -61,7 +60,6 @@ nvcc -std=c++17 -O3 -arch=sm_86 \
 RESULTS=$SRCDIR/e2_trotter_sweep.csv
 echo "nQ,nT,JX,JY,JZ,E0_exact,E0_K1,E0_K2,E0_K3,E0_K4,compute_ms" > $RESULTS
 
-JX=0.5; JY=0.5; JZ=0.5; K=4
 
 for nQ in $NQ_LIST; do
   for nT in $NT_LIST; do
