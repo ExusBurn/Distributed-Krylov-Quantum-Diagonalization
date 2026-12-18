@@ -208,6 +208,3 @@ Sciences, IISc Bangalore, and was extended for the paper.
 This research used resources of the Argonne Leadership Computing Facility, a U.S. Department of Energy (DOE) Office of
 Science user facility at Argonne National Laboratory, under Contract No. DE-AC02-06CH11357. We thank the Department of
 Computational and Data Sciences at IISc for access to its GPU cluster.
-
-The repository was organised and documented with the help of Claude (Anthropic). The code and the results are those of
-the paper.
