@@ -1,7 +1,7 @@
 # Evolve Once, Measure Many
 
 A distributed multi-GPU statevector emulator for **Krylov quantum diagonalisation (KQD)**, written in CUDA and MPI.
-This is the code of the paper
+This repository holds the code of the paper
 
 > A. Iyer, N. Shah and P. Motamarri, "Evolve Once, Measure Many: Accelerating Statevector Simulation of Krylov
 > Quantum Diagonalisation on Distributed Multi-GPU Systems", *IEEE International Conference on High Performance
